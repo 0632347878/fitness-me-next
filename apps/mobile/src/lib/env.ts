@@ -2,6 +2,8 @@
 // so each variable must be read with its full literal name.
 const DEFAULT_API_URL = "https://api.repwise.online";
 
+const rawApiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+
 export const env = {
-  apiUrl: (process.env.EXPO_PUBLIC_API_URL ?? DEFAULT_API_URL).replace(/\/+$/, ""),
+  apiUrl: (rawApiUrl || DEFAULT_API_URL).replace(/\/+$/, ""),
 } as const;

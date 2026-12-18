@@ -15,12 +15,13 @@ Branch: `mobile-rebuild`. Old generated screens and UI kit were removed; `src/li
 ## Slices (each one = one senior task + architect review)
 
 ### 0. Platform setup and configs
-- [ ] `apps/mobile/AGENTS.md` with the rules above (keep the Expo-version note).
-- [ ] Expo config (`app.json` / `app.config.ts`): name, slug, bundle ids, scheme, orientation, dark UI, splash, icon.
-- [ ] Env: `EXPO_PUBLIC_API_URL` via `.env.example`; typed `env.ts`.
-- [ ] TS strict + path aliases; ESLint + Prettier aligned with web; `typecheck` and `lint` wired into turbo.
-- [ ] Metro config for the pnpm monorepo (watch `packages/shared`).
-- [ ] EAS `eas.json` profiles: development (dev client), preview, production.
+- [x] `apps/mobile/AGENTS.md` with the rules above (keep the Expo-version note).
+- [x] Expo config (`app.json` / `app.config.ts`): name, slug, bundle ids, scheme, orientation, dark UI, splash, icon.
+- [x] Env: `EXPO_PUBLIC_API_URL` via `.env.example`; typed `env.ts`.
+- [x] TS strict + path aliases; ESLint + Prettier aligned with web; `typecheck` and `lint` wired into turbo. (Prettier deferred — web has none.)
+- [x] Metro config for the pnpm monorepo (watch `packages/shared`).
+- [x] EAS `eas.json` profiles: development (dev client), preview, production.
+- [ ] Run `pnpm install` on the Mac, commit `pnpm-lock.yaml`, run lint and a dev build on iOS/Android.
 - Done when: `pnpm --filter @fitness-me/mobile typecheck` and `lint` pass; dev build launches on iOS and Android with the placeholder screen.
 
 ### 1. Styles and tokens

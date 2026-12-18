@@ -34,6 +34,16 @@
 - ESLint flat config (`eslint-config-expo/flat`); added `eslint`, `eslint-config-expo`, `expo-dev-client` to `package.json`. Prettier not added — the web app has none yet.
 - Metro: default Expo monorepo detection (pnpm hoisted); documented in `metro.config.js`.
 - EAS: `base` env + `development` (dev client), `preview`, `production` (autoIncrement, remote versions), `android-apk` kept.
-- Removed Expo template leftovers: README, `reset-project` script, template images and tab icons; gitignored `/ios`, `/android`.
+- Removed Expo template leftovers: README, `reset-project` script, template images and tab icons; `/ios` and `/android` were already gitignored (a duplicate block was added, removed in review fixes).
 - Validation: `tsc --noEmit` passes; `expo config --type public` resolves. Not run: `pnpm install`, `lint`, dev build on device (need the Mac).
 - Remaining: run `pnpm install` on the Mac, then `pnpm --filter @fitness-me/mobile lint` and a dev build on iOS/Android.
+
+## 2026-12-18 — Mobile slice 0 — review fixes
+
+- Plan: ticked finished slice 0 items (Prettier noted as deferred); added an open item to run `pnpm install`, commit `pnpm-lock.yaml`, lint and dev build on the Mac.
+- `README-FITME.md`: removed stale "Implemented routes" section.
+- `.gitignore`: removed duplicate `/ios` `/android` block.
+- `env.ts`: empty or whitespace `EXPO_PUBLIC_API_URL` now falls back to the default.
+- `tsconfig.json`: `include` now covers all `src/**/*.ts(x)`.
+- Deleted unreferenced `src/global.css` (grep found no references).
+- Validation: `tsc --noEmit -p apps/mobile` passes. Not run: `pnpm install`, lint, dev build (need the Mac).
