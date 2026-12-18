@@ -62,3 +62,10 @@
 - Docs: rule 2 reworded in `apps/mobile/AGENTS.md` and the plan; plan slice 1 updated and notes for slices 2-4 added.
 - Validation: `tsc --noEmit` passes for `packages/shared` and `apps/mobile`; mobile eslint passes; no colour literals in `apps/mobile/src`; `apps/web` untouched.
 - Pending: Expo dev server on a device/simulator.
+
+## 2026-12-18 — Mobile slice 1 — review fixes
+
+- Plan: slice 2 notes now list 16 icons and `FmStyles`, plus the per-weight font family note (and web `font-weight: 650`); slice 3 notes the status bar / `userInterfaceStyle` decision and spacing copied from web layout CSS; slice 4 notes keeping `ExerciseCategory` importable by `tokens.ts`.
+- Open decisions: light theme ticked (both themes, user toggle, default dark); brand ticked (Repwise, bundle ID `online.repwise.app`, scope `@fitness-me/*` stays).
+- Rule 3 reworded in `apps/mobile/AGENTS.md` and the plan.
+- Docs only; no code checks needed.

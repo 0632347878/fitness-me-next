@@ -7,7 +7,7 @@ Branch: `mobile-rebuild`. Old generated screens and UI kit were removed; `src/li
 ## Rules for every mobile task (add to `apps/mobile/AGENTS.md`)
 1. **The web app is the source of truth.** Every mobile screen names its web page and components and must match them in structure, copy, states and styles.
 2. Colours and font families/weights come only from `@fitness-me/shared/tokens`. Sizes, spacing, radii and letter-spacing are copied 1:1 from the cited web CSS/TSX — no invented scales.
-3. React Native has no `oklch()` — tokens are stored as hex/rgba, converted once from `apps/web/src/app/globals.css`.
+3. React Native has no `oklch()` — tokens are stored as hex/rgba, converted once from the web CSS/TSX (`globals.css`, `components/fm`).
 4. Data access only through the shared API functions; no ad-hoc `fetch`/axios in screens.
 5. One slice or screen per task. No unrelated refactors. Readable, formatted code (no one-line components).
 6. Every screen covers loading, empty, error and (where relevant) offline states.
@@ -38,25 +38,25 @@ Branch: `mobile-rebuild`. Old generated screens and UI kit were removed; `src/li
 - [ ] Hidden `/dev/kit` route rendering every primitive and state.
 - Done when: every web `fm` primitive has an RN counterpart using only tokens; architect confirms parity against the web source.
 
-Notes for slice 2: real `fm` exports are `T`, `CAT_COLOR`, `CAT_LABEL`, `Icon` (15 SVG), `FmBadge`, `FmBtn`, `AppHeader`, `FmPageLoader`, `FmEmpty`, `FmExercisePicker`; inputs come from `features/auth/components/AuthPrimitives`. Needs `react-native-svg` and font packages; display weights 600→700, 800→900.
+Notes for slice 2: real `fm` exports are `T`, `CAT_COLOR`, `CAT_LABEL`, `Icon` (16 SVG: Home, Dumbbell, Search, Chart, Plus, Flame, Timer, ChevDown, Bolt, User, Pencil, Check, ChevLeft, ChevRight, PlusCircle, Calendar; `apps/web/src/components/fm/index.tsx:65-157`), `FmBadge`, `FmBtn`, `AppHeader`, `FmPageLoader`, `FmEmpty`, `FmExercisePicker`, `FmStyles` (`index.tsx:417`, CSS keyframes: animations, no RN counterpart; port as `Animated`); inputs come from `features/auth/components/AuthPrimitives`. Needs `react-native-svg` and font packages; display weights 600→700, 800→900. Fonts need one loaded family name per weight (Android ignores `fontWeight` for custom fonts): map family+weight to the loaded names. Web also uses `font-weight: 650` (`ActiveWorkoutWidget.module.css:66`); decide when porting.
 
 ### 3. App shell and base layouts
 - [ ] Root `_layout.tsx`: providers (theme, fonts, React Query, auth, lang); splash until fonts + session are ready.
 - [ ] Route groups mirroring web: `(auth)` (centered layout like `app/(auth)/layout.tsx`) and `(app)` with a guard (no token → login; onboarding not complete → onboarding).
 - [ ] Bottom tab bar from `app/(app)/layout.tsx`: Home, Workouts, Programs, Exercises, Metrics + account button (settings sheet). Same icons, EN/RU labels, active state; safe-area aware.
-- [ ] `ScreenLayout`: safe area, `AppHeader`, scroll + pull-to-refresh, token spacing; shared `LoadingState`, `EmptyState`, `ErrorState`.
+- [ ] `ScreenLayout`: safe area, `AppHeader`, scroll + pull-to-refresh, spacing copied from the web layout CSS; shared `LoadingState`, `EmptyState`, `ErrorState`.
 - [ ] Global slots: `ActiveWorkoutWidget` above the tab bar (wired in 5.4), AI coach entry behind a feature flag.
 - [ ] Every tab routes to a placeholder built only from `ScreenLayout`.
 - Done when: login → tabs → each placeholder → settings → logout works on a phone; typecheck + lint pass.
 
-Notes for slice 3: guards check the token only and stub onboarding/lang until slice 4; move `lib/i18n.ts` and feature flags to shared.
+Notes for slice 3: guards check the token only and stub onboarding/lang until slice 4; move `lib/i18n.ts` and feature flags to shared. Status bar style must follow `useTheme().theme`: `app.json` `userInterfaceStyle` is currently "dark" but the light theme ships in v1, so set it to "automatic" or handle it in the shell (decide in slice 3).
 
 ### 4. API integration
 - [ ] Move types + request functions from `apps/web/src/features/*/*.api.ts` into `packages/shared` behind an injected HTTP client (web: axios + storage; mobile: SecureStore + refresh, reusing `src/lib`).
 - [ ] Shared React Query keys; delete `apps/mobile/src/lib/fitness-api.ts`.
 - Done when: web and mobile typecheck; web login, dashboard and set logging still work.
 
-Notes for slice 4: web types are canonical over the stale `packages/shared/src/api.ts`; keep web sessionStorage + PWA localStorage token behaviour; validate web with `tsc -p apps/web` and `pnpm --filter web build`.
+Notes for slice 4: web types are canonical over the stale `packages/shared/src/api.ts`; keep `ExerciseCategory` importable by `packages/shared/src/tokens.ts` when replacing `api.ts`; keep web sessionStorage + PWA localStorage token behaviour; validate web with `tsc -p apps/web` and `pnpm --filter web build`.
 
 ### 5. Pages (one per task, in this order)
 | # | Mobile route | Web reference |
@@ -81,5 +81,6 @@ Done when: structure, copy and states match the referenced web components; all s
 
 ## Open decisions
 - [ ] Keep the `react-native-web` build, or iOS/Android only?
-- [ ] Light theme in v1, or dark only?
+- [x] Light theme in v1: both themes, user toggle, default dark.
+- [x] Brand: Repwise (bundle ID `online.repwise.app`); package scope `@fitness-me/*` stays.
 - [ ] Push notifications / offline logging — v1 or later?
