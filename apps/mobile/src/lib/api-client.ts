@@ -1,7 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 import type { AuthTokens } from "@fitness-me/shared/auth";
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3001";
+const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "https://api.repwise.online";
 let refreshPromise: Promise<string | null> | null = null;
 let onUnauthorized: (() => void) | undefined;
 
@@ -31,7 +31,8 @@ async function refreshAccessToken() {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refreshToken }),
   });
-  if (!response.ok) return null;
+  if (response.status === 401) return null;
+  if (!response.ok) throw new Error(`Token refresh failed (${response.status})`);
   const tokens = (await response.json()) as Pick<AuthTokens, "accessToken" | "refreshToken">;
   await saveTokens(tokens);
   return tokens.accessToken;
@@ -48,12 +49,20 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
     },
   });
 
-  if (response.status === 401 && retry && !path.startsWith("/auth/")) {
-    refreshPromise ??= refreshAccessToken().finally(() => { refreshPromise = null; });
-    const nextToken = await refreshPromise;
-    if (nextToken) return api<T>(path, init, false);
-    await clearTokens();
-    onUnauthorized?.();
+  const canRefresh = path === "/auth/me" || !path.startsWith("/auth/");
+  if (response.status === 401 && canRefresh) {
+    if (retry) {
+      const currentToken = await SecureStore.getItemAsync("accessToken");
+      if (currentToken && currentToken !== token) return api<T>(path, init, false);
+
+      refreshPromise ??= refreshAccessToken().finally(() => { refreshPromise = null; });
+      if (await refreshPromise) return api<T>(path, init, false);
+    }
+
+    if (token === await SecureStore.getItemAsync("accessToken")) {
+      await clearTokens();
+      onUnauthorized?.();
+    }
   }
 
   if (!response.ok) {

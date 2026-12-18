@@ -1,32 +1,48 @@
 # FitMe Next – Agent Guide
 
-> For deeper context see `apps/web/AGENTS.md` (frontend-specific rules, design tokens, screen status).
+Before planning, implementation, or review, read and follow `.codex/AGENT_WORKFLOW.md`.
+Map the architect role to `architect_review` and the senior implementation role to `senior_implementation` when delegation is available and authorized by the active session.
+Use only confirmed requirements. Keep assumptions explicit and preserve pre-existing work.
+
+For web-specific rules see `apps/web/AGENTS.md`; for Expo-specific rules see `apps/mobile/AGENTS.md`.
+After implementation, append a dated summary of changes, checks, and remaining limitations to `docs/work-log.md`.
+
+## Graphify
+
+- Code graph: `graphify-out/graph.json`
+- Refresh after source changes: `graphify update .`
+- Rebuild without LLM calls: `graphify extract . --code-only --no-cluster`
 
 ## Architecture Overview
 
-**Monorepo** (pnpm + Turborepo): `apps/web/` is the only app today.  
+**Monorepo** (pnpm + Turborepo): `apps/web/` and `apps/mobile/` share code in `packages/shared/`.
 **Backend** lives in a separate repo `fitness-app-backend/` (NestJS + Prisma + Postgres), running on `http://localhost:3001` by default (`NEXT_PUBLIC_API_URL`).  
 Full architecture: `docs/ARCHITECTURE.md` · Roadmap: `docs/PLAN.md`
 
 ```
 fitness-me-next/
   apps/web/          ← Next.js 16 App Router (React 19, Tailwind 4)
+  apps/mobile/       ← Expo 57 / React Native
+  packages/shared/   ← shared types and schemas
   docs/              ← architecture, design specs, roadmap
   src/index.ts       ← monorepo root stub (not the app entry)
 ```
 
 ## Developer Workflows
 
-All commands run from `apps/web/` unless noted:
+Run the workspace commands from the repository root:
 
 ```bash
 # Development
-pnpm dev            # starts Next.js on :3000
+pnpm dev            # starts workspace development tasks
 
 # Build
-pnpm build          # next build
+pnpm build          # workspace build tasks
+pnpm typecheck      # workspace typecheck tasks
+pnpm lint           # workspace lint tasks
 
-# No test runner is configured yet – check docs/PLAN.md before adding one
+# Focus a command with pnpm --filter web or pnpm --filter @fitness-me/mobile.
+# No frontend test script is configured yet; do not report tests as passing.
 ```
 
 ## Frontend Structure (`apps/web/src/`)

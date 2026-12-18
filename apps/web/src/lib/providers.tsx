@@ -17,7 +17,8 @@ export function Providers({
     () =>
       new QueryClient({
         defaultOptions: {
-          queries: { staleTime: 60_000, retry: 1 },
+          queries: { staleTime: 60_000, retry: 1, networkMode: "always" },
+          mutations: { networkMode: "always" },
         },
       }),
   );

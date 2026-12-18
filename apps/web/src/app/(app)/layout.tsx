@@ -14,6 +14,7 @@ import { isOnboardingComplete } from "@/features/onboarding";
 import { ActiveWorkoutWidget } from "@/features/workouts/components/ActiveWorkoutWidget";
 import { AiCoachWidget } from "@/features/ai-coach";
 import s from "./layout.module.css";
+import { clearAuthTokens, getAccessToken } from "@/lib/auth-storage";
 
 const AI_COACHING_ENABLED = isFeatureEnabled("ai-coaching");
 
@@ -43,13 +44,12 @@ function AppShell({ children }: { children: React.ReactNode }) {
   ] as const;
 
   function handleLogout() {
-    sessionStorage.removeItem("accessToken");
-    sessionStorage.removeItem("refreshToken");
+    clearAuthTokens();
     router.replace("/login");
   }
 
   useEffect(() => {
-    const token = sessionStorage.getItem("accessToken");
+    const token = getAccessToken();
     if (!token) { router.replace("/login"); return; }
     // Logged in but hasn't finished onboarding → collect the profile first.
     // Without this, the injury/equipment filters and plan generation run on an
@@ -84,7 +84,12 @@ function AppShell({ children }: { children: React.ReactNode }) {
         {TABS.map(({ href, label, IconComp }) => {
           const isActive = pathname.startsWith(href);
           return (
-            <Link key={href} href={href} className={clsx(s.tab, isActive && s.active)}>
+            <Link key={href} href={href} onClick={(event) => {
+              if (!navigator.onLine) {
+                event.preventDefault();
+                window.location.assign(href);
+              }
+            }} className={clsx(s.tab, isActive && s.active)}>
               {isActive && <span className={s.tabIndicator} />}
               <IconComp s={20} c="currentColor" />
               <span className={s.tabLabel}>{label}</span>

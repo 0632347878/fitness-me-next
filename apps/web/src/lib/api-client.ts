@@ -1,14 +1,15 @@
 import axios from "axios";
+import { clearAuthTokens, getAccessToken, getRefreshToken, saveAuthTokens } from "./auth-storage";
 
 export const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001",
   withCredentials: false,
 });
 
-// Inject Bearer token from sessionStorage on client side
+// Installed PWAs restore their last session after relaunch.
 if (typeof window !== "undefined") {
   apiClient.interceptors.request.use((config) => {
-    const token = sessionStorage.getItem("accessToken");
+    const token = getAccessToken();
     if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   });
@@ -27,13 +28,14 @@ if (typeof window !== "undefined") {
       const original = error.config;
 
       // Only handle 401, skip refresh endpoint itself to avoid loops
-      if (error.response?.status !== 401 || original._retry || original.url?.includes("/auth/")) {
+      if (error.response?.status !== 401 || original._retry ||
+        (original.url?.includes("/auth/") && !original.url?.includes("/auth/me"))) {
         return Promise.reject(error);
       }
 
-      const refreshToken = sessionStorage.getItem("refreshToken");
+      const refreshToken = getRefreshToken();
       if (!refreshToken) {
-        sessionStorage.clear();
+        clearAuthTokens();
         window.location.replace("/login");
         return Promise.reject(error);
       }
@@ -60,8 +62,7 @@ if (typeof window !== "undefined") {
           { refreshToken },
         );
 
-        sessionStorage.setItem("accessToken", data.accessToken);
-        sessionStorage.setItem("refreshToken", data.refreshToken);
+        saveAuthTokens(data);
 
         apiClient.defaults.headers.common.Authorization = `Bearer ${data.accessToken}`;
         processQueue(null, data.accessToken);
@@ -70,7 +71,7 @@ if (typeof window !== "undefined") {
         return apiClient(original);
       } catch (refreshErr) {
         processQueue(refreshErr, null);
-        sessionStorage.clear();
+        clearAuthTokens();
         window.location.replace("/login");
         return Promise.reject(refreshErr);
       } finally {

@@ -20,7 +20,7 @@ pnpm --filter @fitness-me/mobile ios
 # or: pnpm --filter @fitness-me/mobile android
 ```
 
-Set `EXPO_PUBLIC_API_URL` to an address reachable from the target device. `localhost` works for the iOS Simulator; Android Emulator commonly uses `http://10.0.2.2:3001`. A physical device needs the computer's LAN address.
+The app connects to `https://api.repwise.online` by default. Set `EXPO_PUBLIC_API_URL` only when using a different backend. For local development, `localhost` works for the iOS Simulator; Android Emulator commonly uses `http://10.0.2.2:3001`. A physical device needs the computer's LAN address.
 
 JWT access and refresh tokens are stored with Expo SecureStore. The client refreshes an expired access token once and signs out if refresh fails.
 

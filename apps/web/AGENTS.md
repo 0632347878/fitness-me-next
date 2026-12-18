@@ -8,8 +8,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Project Context
 
-- **Stack**: Next.js 15 App Router, TanStack Query v5, Zod, pnpm monorepo (Turborepo)
-- **Repos**: FE → `fitness-me-next/` · BE → `fitness-app-backend/` (NestJS + Prisma + Postgres)
+- **Stack**: Next.js 16 App Router, TanStack Query v5, Zod, pnpm monorepo (Turborepo)
+- **Repos**: FE → `fitness-me-next/` (web and Expo mobile) · BE → `fitness-app-backend/` (NestJS + Prisma + Postgres)
 - **Full architecture**: `docs/ARCHITECTURE.md`
 - **Roadmap / iteration status**: `docs/PLAN.md`
 
@@ -35,7 +35,7 @@ components/
   fm/             ← shared FitMe design-system primitives (index.tsx)
   ui/             ← legacy generic UI (Button Card Badge Input Feedback)
 lib/
-  api-client.ts   ← typed fetch wrapper, attaches Bearer token
+  api-client.ts   ← Axios client, attaches Bearer token
   providers.tsx   ← TanStack Query + NextAuth providers
 ```
 

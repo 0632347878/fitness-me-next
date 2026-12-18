@@ -20,9 +20,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setUnauthorizedHandler(() => setUser(null));
     SecureStore.getItemAsync("accessToken")
+      .then((accessToken) => accessToken || SecureStore.getItemAsync("refreshToken"))
       .then((token) => token ? api<AuthUser>("/auth/me") : null)
       .then(setUser)
-      .catch(clearTokens)
+      .catch(() => setUser(null))
       .finally(() => setReady(true));
   }, []);
 

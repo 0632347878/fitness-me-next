@@ -1,0 +1,14 @@
+"use client";
+
+import { useEffect } from "react";
+
+export function PwaRegistration() {
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {
+      // The website still works when service workers are unavailable.
+    });
+  }, []);
+
+  return null;
+}

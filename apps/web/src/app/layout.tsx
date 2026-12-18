@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { Providers } from "@/lib/providers";
+import { PwaRegistration } from "@/components/PwaRegistration";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,6 +31,8 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
   title: "Repwise — train smarter, log every rep",
   description: "Science-backed workout plans, a rich exercise library, and progress tracking that adapts to you.",
+  applicationName: "Repwise",
+  appleWebApp: { capable: true, title: "Repwise", statusBarStyle: "black-translucent" },
 };
 
 export default async function RootLayout({
@@ -47,6 +50,7 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${barlowCondensed.variable} ${dmSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        <PwaRegistration />
         <Providers initialTheme={theme as "light" | "dark"}>{children}</Providers>
         <Analytics />
       </body>

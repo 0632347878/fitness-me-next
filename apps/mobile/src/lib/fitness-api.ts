@@ -9,7 +9,11 @@ export const fitnessApi = {
   startWorkout: () => api<WorkoutSession>("/workouts", { method: "POST", body: "{}" }),
   finishWorkout: (id: string) => api<WorkoutSession>(`/workouts/${id}/finish`, { method: "PATCH", body: "{}" }),
   logSets: (id: string, sets: CreateSetInput[]) => api<WorkoutSet[]>(`/workouts/${id}/sets`, { method: "POST", body: JSON.stringify({ sets }) }),
-  exercises: (search = "", category = "") => api<ExercisesPage>(`/exercises?limit=100&search=${encodeURIComponent(search)}&category=${encodeURIComponent(category)}`),
+  exercises: (search = "", category = "") => {
+    const query = `limit=100&search=${encodeURIComponent(search)}`;
+    const categoryFilter = category ? `&category=${encodeURIComponent(category)}` : "";
+    return api<ExercisesPage>(`/exercises?${query}${categoryFilter}`);
+  },
   metrics: () => api<BodyMetric[]>("/metrics"),
   logMetric: (input: { date: string; weight?: number; bodyFat?: number }) => api<BodyMetric>("/metrics", { method: "POST", body: JSON.stringify(input) }),
 };

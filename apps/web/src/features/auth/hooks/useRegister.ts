@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { registerApi } from "../auth.api";
 import type { AuthTokens } from "../auth.schemas";
 import type { AxiosError } from "axios";
+import { saveAuthTokens } from "@/lib/auth-storage";
 
 export function useRegister() {
   const router = useRouter();
@@ -17,8 +18,7 @@ export function useRegister() {
     mutationFn: registerApi,
     onSuccess: (data) => {
       // Persist tokens client-side
-      sessionStorage.setItem("accessToken", data.accessToken);
-      sessionStorage.setItem("refreshToken", data.refreshToken);
+      saveAuthTokens(data);
       // New account has no profile yet — onboarding collects it before the app.
       router.push("/onboarding");
     },

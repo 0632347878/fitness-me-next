@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { apiClient } from "@/lib/api-client";
 import { translations } from "@/lib/i18n";
+import { getAccessToken } from "@/lib/auth-storage";
 
 type Lang = "en" | "ru";
 
@@ -24,7 +25,7 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
 
   // Load lang from server on mount
   useEffect(() => {
-    const token = typeof window !== "undefined" ? sessionStorage.getItem("accessToken") : null;
+    const token = getAccessToken();
     if (!token) return;
     apiClient.get<{ lang?: string }>("/users/me")
       .then((res) => {
