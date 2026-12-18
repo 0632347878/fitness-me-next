@@ -9,3 +9,7 @@ yarn-error.log*
 .pnp.js
 
 .vscode/*
+# Local / generated
+.DS_Store
+.claude/settings.local.json
+graphify-out/
