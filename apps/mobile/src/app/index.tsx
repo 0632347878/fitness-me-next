@@ -1,10 +1,10 @@
-import { Redirect } from "expo-router";
-import { ActivityIndicator, View } from "react-native";
-import { useAuth } from "@/lib/auth-context";
-import { colors } from "@/constants/fitme-theme";
+import { Text, View } from "react-native";
 
+// Placeholder until the app shell lands (docs/plan/mobile-rn-plan.md, slice 3).
 export default function Index() {
-  const { user, ready } = useAuth();
-  if (!ready) return <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg }}><ActivityIndicator color={colors.accent}/></View>;
-  return <Redirect href={user ? "/(tabs)" : "/(auth)/login"}/>;
+  return (
+    <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+      <Text>FitMe mobile — rebuild in progress</Text>
+    </View>
+  );
 }
