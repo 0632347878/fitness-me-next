@@ -1,7 +1,9 @@
 import * as SecureStore from "expo-secure-store";
 import type { AuthTokens } from "@fitness-me/shared/auth";
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "https://api.repwise.online";
+import { env } from "./env";
+
+const API_URL = env.apiUrl;
 let refreshPromise: Promise<string | null> | null = null;
 let onUnauthorized: (() => void) | undefined;
 

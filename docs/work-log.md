@@ -25,3 +25,15 @@
 - Refreshed Graphify (code-only): 827 nodes, 1,665 edges; removed files no longer in the graph.
 - Validation: mobile `tsc --noEmit` passes. No runtime check on device yet.
 - Remaining: GitHub repo rename of the workflow repo and remote URL update; open decisions in the plan (web build, light theme in v1, push/offline). Next: slice 0 — platform setup and configs.
+
+## 2026-12-18 — Mobile slice 0: platform setup and configs
+
+- `apps/mobile/AGENTS.md`: project rules (web is source of truth, tokens only, shared API, one slice per task), commands, EAS profiles; Expo v57 docs note kept.
+- `app.json`: iOS `bundleIdentifier` `com.fitme.mobile`, phones only, dark background `#0d0d12` for app and Android adaptive icon. Icons/splash still Expo template (slice 6).
+- Env: typed `src/lib/env.ts` (`EXPO_PUBLIC_API_URL`, default `https://api.repwise.online`); `api-client.ts` reads it; `.env.example` documents simulator/emulator/device URLs.
+- ESLint flat config (`eslint-config-expo/flat`); added `eslint`, `eslint-config-expo`, `expo-dev-client` to `package.json`. Prettier not added — the web app has none yet.
+- Metro: default Expo monorepo detection (pnpm hoisted); documented in `metro.config.js`.
+- EAS: `base` env + `development` (dev client), `preview`, `production` (autoIncrement, remote versions), `android-apk` kept.
+- Removed Expo template leftovers: README, `reset-project` script, template images and tab icons; gitignored `/ios`, `/android`.
+- Validation: `tsc --noEmit` passes; `expo config --type public` resolves. Not run: `pnpm install`, `lint`, dev build on device (need the Mac).
+- Remaining: run `pnpm install` on the Mac, then `pnpm --filter @fitness-me/mobile lint` and a dev build on iOS/Android.

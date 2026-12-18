@@ -1,16 +1,36 @@
 {
   "cli": {
-    "version": ">= 16.0.0"
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
   },
   "build": {
-    "android-apk": {
-      "distribution": "internal",
+    "base": {
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.repwise.online"
-      },
+      }
+    },
+    "development": {
+      "extends": "base",
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "extends": "base",
+      "distribution": "internal"
+    },
+    "production": {
+      "extends": "base",
+      "autoIncrement": true
+    },
+    "android-apk": {
+      "extends": "base",
+      "distribution": "internal",
       "android": {
         "buildType": "apk"
       }
     }
+  },
+  "submit": {
+    "production": {}
   }
 }
