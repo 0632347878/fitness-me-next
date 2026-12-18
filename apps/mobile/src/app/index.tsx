@@ -15,7 +15,7 @@ export default function Index() {
       }}
     >
       <Text style={{ color: colors.textPrimary }}>
-        FitMe mobile — rebuild in progress
+        Repwise mobile — rebuild in progress
       </Text>
     </View>
   );

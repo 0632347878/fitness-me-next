@@ -3,7 +3,7 @@ import { FmStyles } from "@/components/fm";
 import s from "./layout.module.css";
 
 export const metadata: Metadata = {
-  title: "Authentication – FitMe",
+  title: "Authentication – Repwise",
 };
 
 function BrandPanel() {
@@ -15,7 +15,7 @@ function BrandPanel() {
       {/* Logo */}
       <div className={s.brandLogo}>
         <div className={s.brandLogoIcon}>⚡</div>
-        <span className={s.brandLogoText}>FITME</span>
+        <span className={s.brandLogoText}>REPWISE</span>
       </div>
 
       {/* Tagline */}

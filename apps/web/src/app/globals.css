@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* FitMe Design Tokens – Dark (default) */
+  /* Repwise Design Tokens – Dark (default) */
   --fm-bg:            #0d0d12;
   --fm-bg-card:       #16161f;
   --fm-bg-card-alt:   #1a1a26;
@@ -50,7 +50,7 @@
   --font-display: var(--font-barlow-condensed);
   --font-body:    var(--font-dm-sans);
 
-  /* FitMe color tokens exposed to Tailwind */
+  /* Repwise color tokens exposed to Tailwind */
   --color-fm-bg:           var(--fm-bg);
   --color-fm-bg-card:      var(--fm-bg-card);
   --color-fm-bg-input:     var(--fm-bg-input);

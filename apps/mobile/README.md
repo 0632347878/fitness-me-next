@@ -1,4 +1,4 @@
-# FitMe Mobile
+# Repwise Mobile
 
 React Native client built with Expo SDK 57 and Expo Router.
 

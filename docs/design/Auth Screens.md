@@ -1,4 +1,4 @@
-# FitMe — Auth Screens Design Notes
+# Repwise — Auth Screens Design Notes
 *Created: May 1, 2026*
 
 ## Screens Covered
@@ -30,7 +30,7 @@
 - `FButton` — primary (accent fill, dark text), ghost (border only), loading spinner state
 - `GoalCard` — grid card with icon + label, selected state with accent border + checkmark
 - `MeasureInput` — large numeric input with unit label (height/weight)
-- `Logo` — bolt icon in accent square + FITME wordmark
+- `Logo` — bolt icon in accent square + REPWISE wordmark
 
 ## Screen Flows
 ```

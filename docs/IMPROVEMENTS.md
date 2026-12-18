@@ -1,4 +1,4 @@
-# FitMe – Backlog / Improvements
+# Repwise – Backlog / Improvements
 
 ## Notes per exercise (in-session)
 

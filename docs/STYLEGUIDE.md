@@ -1,4 +1,4 @@
-# FitMe – Frontend Styleguide
+# Repwise – Frontend Styleguide
 
 ## Styling Rules
 

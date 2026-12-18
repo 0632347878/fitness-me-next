@@ -1,4 +1,4 @@
-# FitMe Next – Agent Guide
+# Repwise Next – Agent Guide
 
 Before planning, implementation, or review, read and follow `.codex/AGENT_WORKFLOW.md`.
 Map the architect role to `architect_review` and the senior implementation role to `senior_implementation` when delegation is available and authorized by the active session.
@@ -81,8 +81,8 @@ Fonts: `Barlow Condensed` (headings, uppercase) via `--font-barlow-condensed`, `
 
 Always consult the relevant spec before building or styling a screen:
 - `docs/design/Auth Screens.md`
-- `docs/design/FitMe Dashboard.html`
-- `docs/design/FitMe Exercise Logger.html`
+- `docs/design/Repwise Dashboard.html`
+- `docs/design/Repwise Exercise Logger.html`
 - `docs/design/DESIGN.md`
 
 ## Screens Status

@@ -543,7 +543,7 @@ NEXTAUTH_SECRET
 | 8-WEB-3 | `components/ChatWindow.tsx` — история сообщений, авто-скролл |
 | 8-WEB-4 | `components/ToolConfirmCard.tsx` — карточка «Claude хочет залогировать подход: жим лёжа 3×10×80кг — подтвердить/отменить» |
 | 8-WEB-5 | `components/ChatInput.tsx` — текстовый ввод + (опционально) голосовой ввод через Web Speech API |
-| 8-WEB-6 | `AiCoachPage.tsx` — страница чата, использует FitMe design-system (`FmBtn`, токены `T.*`) |
+| 8-WEB-6 | `AiCoachPage.tsx` — страница чата, использует Repwise design-system (`FmBtn`, токены `T.*`) |
 | 8-WEB-7 | `app/(app)/ai-coach/page.tsx` — 2 строки: import + `<AiCoachPage />` |
 | 8-WEB-8 | Плавающая кнопка чата в `(app)/layout.tsx` — быстрый доступ с любого экрана |
 

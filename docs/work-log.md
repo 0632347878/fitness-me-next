@@ -1,4 +1,4 @@
-# FitMe frontend work log
+# Repwise frontend work log
 
 ## 2026-12-06 — Agent workflow alignment
 
@@ -69,3 +69,10 @@
 - Open decisions: light theme ticked (both themes, user toggle, default dark); brand ticked (Repwise, bundle ID `online.repwise.app`, scope `@fitness-me/*` stays).
 - Rule 3 reworded in `apps/mobile/AGENTS.md` and the plan.
 - Docs only; no code checks needed.
+
+## 2026-12-18 — Brand rename FitMe → Repwise
+
+- Brand is Repwise everywhere (matches web metadata). `app.json`: name `Repwise`, slug/scheme `repwise`, iOS bundle ID and Android package `online.repwise.app`. The bundle ID is new: use it for the first EAS/store setup (no app was published under `com.fitme.mobile`; no `fitme://` links or bundle ID dependencies found in either repo).
+- Renamed `apps/mobile/README-FITME.md` → `README.md`; updated mobile placeholder text, web auth layout (title, `REPWISE` wordmark), AI coach prompt name, CSS comments and docs (AGENTS, design, styleguide, plan, improvements).
+- Unchanged on purpose: `@fitness-me/*` scope, package/repo names, import paths, past work-log entries, `fitnessme` local DB name in `docs/ARCHITECTURE.md` (connection string, not a brand mention).
+- Validation: tsc passes for shared, mobile and web; mobile eslint passes; final grep for `fitme|fit me` only hits historical work-log lines.

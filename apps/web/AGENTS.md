@@ -32,7 +32,7 @@ features/         ← feature-based: each owns components/ hooks/ api.ts index.t
   metrics/
   dashboard/
 components/
-  fm/             ← shared FitMe design-system primitives (index.tsx)
+  fm/             ← shared Repwise design-system primitives (index.tsx)
   ui/             ← legacy generic UI (Button Card Badge Input Feedback)
 lib/
   api-client.ts   ← Axios client, attaches Bearer token
@@ -68,12 +68,12 @@ CSS vars: `--font-barlow-condensed` · `--font-dm-sans`
 
 | Screen | File | Status |
 |--------|------|--------|
-| Login | `(auth)/login/page.tsx` + `features/auth/components/LoginForm.tsx` | ✅ FitMe dark design |
+| Login | `(auth)/login/page.tsx` + `features/auth/components/LoginForm.tsx` | ✅ Repwise dark design |
 | Register | `(auth)/register/page.tsx` + `features/auth/components/RegisterForm.tsx` | ✅ 2-step + strength meter |
-| Dashboard | `(app)/dashboard/page.tsx` | ✅ FitMe dark design |
-| Workouts | `(app)/workouts/page.tsx` | ✅ FitMe dark design |
-| Exercises | `(app)/exercises/page.tsx` | ✅ FitMe dark design |
-| Metrics | `(app)/metrics/page.tsx` | ✅ FitMe dark design |
+| Dashboard | `(app)/dashboard/page.tsx` | ✅ Repwise dark design |
+| Workouts | `(app)/workouts/page.tsx` | ✅ Repwise dark design |
+| Exercises | `(app)/exercises/page.tsx` | ✅ Repwise dark design |
+| Metrics | `(app)/metrics/page.tsx` | ✅ Repwise dark design |
 | Account popup | `features/settings/components/AccountPopup.tsx` | ✅ slide-in panel |
 
 ---
@@ -81,7 +81,7 @@ CSS vars: `--font-barlow-condensed` · `--font-dm-sans`
 ## Design specs location
 
 - Auth screens: `docs/design/Auth Screens.md`
-- Dashboard + Workouts: `docs/design/FitMe Dashboard.html`
+- Dashboard + Workouts: `docs/design/Repwise Dashboard.html`
 - General design system: `docs/design/DESIGN.md`
 
 **Always check the relevant spec file before styling or building a new screen.**
