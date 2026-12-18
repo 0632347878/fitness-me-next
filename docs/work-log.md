@@ -76,3 +76,11 @@
 - Renamed `apps/mobile/README-FITME.md` → `README.md`; updated mobile placeholder text, web auth layout (title, `REPWISE` wordmark), AI coach prompt name, CSS comments and docs (AGENTS, design, styleguide, plan, improvements).
 - Unchanged on purpose: `@fitness-me/*` scope, package/repo names, import paths, past work-log entries, `fitnessme` local DB name in `docs/ARCHITECTURE.md` (connection string, not a brand mention).
 - Validation: tsc passes for shared, mobile and web; mobile eslint passes; final grep for `fitme|fit me` only hits historical work-log lines.
+
+## 2026-12-18 — End of day summary
+
+- Done: old mobile UI removed; workflow connected for Codex + Claude Code; slice 0 (platform setup) built, reviewed, fixes verified; lockfile regenerated with pnpm 10.30.3, lint passes; slice 1 (tokens + theme provider) built and approved; slice 1 doc fixes; brand renamed FitMe → Repwise (mobile + web, bundle ID `online.repwise.app`).
+- Process from slice 1 on: architect plans/reviews on Opus, senior-implementation builds on Sonnet, fresh architect reviews each change.
+- Pending: architect review of `6a2e1ba` + `7d61a89` (running at end of day); `pnpm install` on the Mac with pnpm 10.30.3; first dev build on a device.
+- Open questions: rename local DB `fitnessme` in `docs/ARCHITECTURE.md`; check the longer REPWISE auth logo on narrow screens; design-file references renamed to "Repwise …" may point to files that are not in the repo.
+- Next: slice 2 — fonts and primitives.
