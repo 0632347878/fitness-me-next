@@ -13,3 +13,4 @@ yarn-error.log*
 .DS_Store
 .claude/settings.local.json
 graphify-out/
+node_modules/

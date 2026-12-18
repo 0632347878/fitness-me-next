@@ -21,7 +21,8 @@ Branch: `mobile-rebuild`. Old generated screens and UI kit were removed; `src/li
 - [x] TS strict + path aliases; ESLint + Prettier aligned with web; `typecheck` and `lint` wired into turbo. (Prettier deferred — web has none.)
 - [x] Metro config for the pnpm monorepo (watch `packages/shared`).
 - [x] EAS `eas.json` profiles: development (dev client), preview, production.
-- [ ] Run `pnpm install` on the Mac, commit `pnpm-lock.yaml`, run lint and a dev build on iOS/Android.
+- [x] Lockfile updated with pnpm 10.30.3 and committed; lint passes.
+- [ ] Dev build launches on iOS/Android (needs the Mac).
 - Done when: `pnpm --filter @fitness-me/mobile typecheck` and `lint` pass; dev build launches on iOS and Android with the placeholder screen.
 
 ### 1. Styles and tokens

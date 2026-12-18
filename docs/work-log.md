@@ -47,3 +47,10 @@
 - `tsconfig.json`: `include` now covers all `src/**/*.ts(x)`.
 - Deleted unreferenced `src/global.css` (grep found no references).
 - Validation: `tsc --noEmit -p apps/mobile` passes. Not run: `pnpm install`, lint, dev build (need the Mac).
+
+## 2026-12-18 — Mobile slice 0: lockfile and lint
+
+- Regenerated `pnpm-lock.yaml` with the pinned pnpm 10.30.3 (`install --lockfile-only`, lockfile v9). A local install with an older pnpm had rewritten it to v6; that version was discarded.
+- Ignored nested `node_modules/` (e.g. `packages/shared/node_modules`).
+- Validation: `eslint` on `apps/mobile` passes (exit 0); `tsc --noEmit` passes. Peer warning (pre-existing): `@react-native/metro-config` 0.87.0 vs 0.86.2 expected under `apps/web`.
+- Remaining: on the Mac, re-run `pnpm install` with pnpm 10.30.3 (`corepack enable`) so `node_modules` matches the lockfile; dev build on iOS/Android.
