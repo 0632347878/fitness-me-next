@@ -1,76 +1,75 @@
 # Mobile app (Expo / React Native) — rebuild plan
 
-Workflow: `.codex/AGENT_WORKFLOW.md` (multi-agent-workflow). Classification: **large** (cross-package, shared code, new design layer).
+Workflow: `.codex/AGENT_WORKFLOW.md` / `.claude/AGENT_WORKFLOW.md` (multi-agent-workflow). Classification: **large** (cross-package, shared code, new design layer).
 Architect plans read-only → senior implements one slice at a time → fresh architect reviews each slice.
-
-## Why the current `apps/mobile` failed
-- Screens were rewritten from scratch (one-line, minified JSX) instead of ported from `apps/web/src/features/*`.
-- Own mini design kit (`components/ui.tsx`, `constants/fitme-theme.ts`) instead of the web `fm` system: no Barlow Condensed / DM Sans, no light theme, missing tokens (category colours, accent dim/mid, card-alt).
-- API layer duplicated (`lib/fitness-api.ts`) instead of reusing typed web `*.api.ts`.
-- Missing screens: onboarding, programs, settings/lang, ai-coach.
-- `apps/mobile/AGENTS.md` has no project rules, so the agent had no source of truth.
+Branch: `mobile-rebuild`. Old generated screens and UI kit were removed; `src/lib` (auth client) is kept.
 
 ## Rules for every mobile task (add to `apps/mobile/AGENTS.md`)
-1. **The web app is the source of truth.** Every mobile screen names its web page and components and must match them in layout, copy, states and colours.
-2. Use only tokens from `@fitness-me/shared/tokens`. No new colour, radius or font values.
+1. **The web app is the source of truth.** Every mobile screen names its web page and components and must match them in structure, copy, states and styles.
+2. Use only tokens from `@fitness-me/shared/tokens`. No new colour, radius, spacing or font values.
 3. React Native has no `oklch()` — tokens are stored as hex/rgba, converted once from `apps/web/src/app/globals.css`.
 4. Data access only through the shared API functions; no ad-hoc `fetch`/axios in screens.
-5. One screen per task. No unrelated refactors. Readable, formatted code (no one-line components).
+5. One slice or screen per task. No unrelated refactors. Readable, formatted code (no one-line components).
 6. Every screen covers loading, empty, error and (where relevant) offline states.
 
 ## Slices (each one = one senior task + architect review)
 
-### 0. Ground rules and references
-- Update `apps/mobile/AGENTS.md` with the rules above.
-- Save web screenshots at 390×844 (dark + light) to `docs/design/mobile-ref/<screen>.png`.
-- Done when: rules exist, a screenshot exists for every screen in slice 5.
+### 0. Platform setup and configs
+- [ ] `apps/mobile/AGENTS.md` with the rules above (keep the Expo-version note).
+- [ ] Expo config (`app.json` / `app.config.ts`): name, slug, bundle ids, scheme, orientation, dark UI, splash, icon.
+- [ ] Env: `EXPO_PUBLIC_API_URL` via `.env.example`; typed `env.ts`.
+- [ ] TS strict + path aliases; ESLint + Prettier aligned with web; `typecheck` and `lint` wired into turbo.
+- [ ] Metro config for the pnpm monorepo (watch `packages/shared`).
+- [ ] EAS `eas.json` profiles: development (dev client), preview, production.
+- Done when: `pnpm --filter @fitness-me/mobile typecheck` and `lint` pass; dev build launches on iOS and Android with the placeholder screen.
 
-### 1. Shared design tokens
-- Add `packages/shared/src/tokens.ts`: dark + light palettes (all `--fm-*` vars as hex), category colours, radii, spacing, font families.
-- Mobile theme provider + `useTheme()` reading system scheme; remove `constants/fitme-theme.ts` and `constants/theme.ts` usage.
-- Done when: `pnpm typecheck` passes; no hard-coded colours remain in `apps/mobile/src` (`grep -nE "#[0-9a-fA-F]{3,6}" apps/mobile/src` only hits tokens).
+### 1. Styles and tokens
+- [ ] `packages/shared/src/tokens.ts`: dark + light palettes (all `--fm-*` vars as hex), category colours, radii, spacing scale, typography scale, font families.
+- [ ] Mobile `ThemeProvider` + `useTheme()` (system scheme, dark default).
+- Done when: typecheck passes; no hard-coded colours in `apps/mobile/src` outside tokens.
 
-### 2. Fonts and primitives
-- Load Barlow Condensed (900/700) and DM Sans (300–600) via `expo-font`; splash waits for fonts.
-- Port `components/fm` primitives to RN: `FmBtn`, `FmBadge`, `AppHeader`, input, card, icons. Same names and props as web where possible.
-- Done when: a hidden `/dev/kit` screen shows every primitive and matches the web kit by screenshot.
+### 2. Fonts and primitives (markup kit)
+- [ ] Barlow Condensed (700/900) + DM Sans (300–600) via `expo-font`; splash waits for fonts.
+- [ ] Port `apps/web/src/components/fm` to RN: `FmBtn`, `FmBadge`, `AppHeader`, input, card, icons, `T`-style text components. Same names and props as web where possible.
+- [ ] Hidden `/dev/kit` route rendering every primitive and state.
+- Done when: every web `fm` primitive has an RN counterpart using only tokens; architect confirms parity against the web source.
 
 ### 3. App shell and base layouts
-- Root `_layout.tsx`: providers (theme, fonts, React Query, auth, lang), splash until fonts + session are ready.
-- Route groups mirroring web: `(auth)` (centered auth layout like `app/(auth)/layout.tsx`) and `(app)` with an auth guard (no token → `/login`; onboarding not complete → `/onboarding`).
-- Bottom tab bar ported from `app/(app)/layout.tsx`: Home, Workouts, Programs, Exercises, Metrics + account button (settings sheet). Same icons, labels (EN/RU), active state; safe-area aware.
-- `ScreenLayout` wrapper: safe area, `AppHeader`, scroll/refresh, standard padding from tokens; plus shared `LoadingState`, `EmptyState`, `ErrorState`.
-- Global slots from web layout: `ActiveWorkoutWidget` placeholder above tab bar (wired in 5.4), AI coach entry hidden behind feature flag.
-- Every tab routes to a placeholder screen built only from `ScreenLayout`.
-- Done when: login → tabs → each placeholder → settings sheet → logout works on a phone; tab bar and header match the web screenshots at 390px; typecheck + lint pass.
+- [ ] Root `_layout.tsx`: providers (theme, fonts, React Query, auth, lang); splash until fonts + session are ready.
+- [ ] Route groups mirroring web: `(auth)` (centered layout like `app/(auth)/layout.tsx`) and `(app)` with a guard (no token → login; onboarding not complete → onboarding).
+- [ ] Bottom tab bar from `app/(app)/layout.tsx`: Home, Workouts, Programs, Exercises, Metrics + account button (settings sheet). Same icons, EN/RU labels, active state; safe-area aware.
+- [ ] `ScreenLayout`: safe area, `AppHeader`, scroll + pull-to-refresh, token spacing; shared `LoadingState`, `EmptyState`, `ErrorState`.
+- [ ] Global slots: `ActiveWorkoutWidget` above the tab bar (wired in 5.4), AI coach entry behind a feature flag.
+- [ ] Every tab routes to a placeholder built only from `ScreenLayout`.
+- Done when: login → tabs → each placeholder → settings → logout works on a phone; typecheck + lint pass.
 
-### 4. Shared API layer
-- Move types + request functions from `apps/web/src/features/*/*.api.ts` into `packages/shared` behind an injected HTTP client (web: axios + sessionStorage; mobile: SecureStore + refresh).
-- Web keeps working unchanged in behaviour; mobile deletes `lib/fitness-api.ts`.
-- Done when: web and mobile typecheck; web smoke test (login, dashboard, log a set) still passes.
+### 4. API integration
+- [ ] Move types + request functions from `apps/web/src/features/*/*.api.ts` into `packages/shared` behind an injected HTTP client (web: axios + storage; mobile: SecureStore + refresh, reusing `src/lib`).
+- [ ] Shared React Query keys; delete `apps/mobile/src/lib/fitness-api.ts`.
+- Done when: web and mobile typecheck; web login, dashboard and set logging still work.
 
-### 5. Screens (one per task, in this order)
+### 5. Pages (one per task, in this order)
 | # | Mobile route | Web reference |
 |---|---|---|
 | 5.1 | `(auth)/login`, `(auth)/register` | `app/(auth)/login`, `register`, `features/auth` |
 | 5.2 | `onboarding` | `app/onboarding`, `features/onboarding` |
-| 5.3 | `(tabs)/index` dashboard | `app/(app)/dashboard`, `features/dashboard` |
-| 5.4 | `(tabs)/workouts` | `app/(app)/workouts`, `WorkoutHistoryCard`, `ActiveWorkoutWidget` |
-| 5.5 | `workouts/[id]` set logger | `app/(app)/workouts/[id]`, `SetLogger`, `ExerciseGroupBlock`, `NoteModal`, `AlternativeDrawer` |
-| 5.6 | `(tabs)/exercises` | `app/(app)/exercises`, `features/exercises` |
-| 5.7 | `programs` | `app/(app)/programs`, `features/programs`, `features/plans` |
-| 5.8 | `(tabs)/metrics` | `app/(app)/metrics`, `features/metrics` |
+| 5.3 | dashboard | `app/(app)/dashboard`, `features/dashboard` |
+| 5.4 | workouts list | `app/(app)/workouts`, `WorkoutHistoryCard`, `ActiveWorkoutWidget` |
+| 5.5 | `workouts/[id]` set logger | `SetLogger`, `ExerciseGroupBlock`, `NoteModal`, `AlternativeDrawer` |
+| 5.6 | exercises | `app/(app)/exercises`, `features/exercises` |
+| 5.7 | programs | `app/(app)/programs`, `features/programs`, `features/plans` |
+| 5.8 | metrics | `app/(app)/metrics`, `features/metrics` |
 | 5.9 | settings + EN/RU | `features/settings`, `lib/lang-context.tsx` |
-| 5.10 | AI coach (paid) | `features/ai-coach` — after the rest is stable |
+| 5.10 | AI coach (paid) | `features/ai-coach` — last |
 
-Each screen brief: route, web reference files, screenshot path, API functions used, states to cover.
-Done when: side-by-side screenshot matches the reference; all states work against `api.repwise.online` (or local backend); typecheck + lint pass; checked on a real phone in a dev build.
+Page brief: route, web reference files, API functions, states to cover.
+Done when: structure, copy and states match the referenced web components; all states work against the backend; typecheck + lint; checked on a real phone in a dev build.
 
 ### 6. Release
-- EAS profiles (`eas.json`): development, preview, production; app icon/splash from brand assets.
-- iOS TestFlight + Google Play internal testing.
+- [ ] App icon/splash from brand assets; store metadata.
+- [ ] iOS TestFlight + Google Play internal testing via EAS Submit.
 
 ## Open decisions
-- Keep `react-native-web` / `expo export --platform web` build, or mobile-only?
-- Light theme on mobile in v1, or dark only?
-- Push notifications / offline logging — in v1 or later?
+- [ ] Keep the `react-native-web` build, or iOS/Android only?
+- [ ] Light theme in v1, or dark only?
+- [ ] Push notifications / offline logging — v1 or later?
