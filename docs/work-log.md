@@ -14,3 +14,14 @@
 - Added the graph path and refresh commands to `AGENTS.md`.
 - Validation: Anna workflow `check.sh --provider codex` passed and a focused Graphify query returned the onboarding/program assignment call path.
 - Remaining: one exercise Lottie JSON source was not classified successfully; application code indexing completed.
+
+## 2026-12-18 — Mobile rebuild kickoff (branch `mobile-rebuild`)
+
+- Reviewed the previous `apps/mobile` attempt (commit `54d6ae7`): Expo project, but screens were rewritten from scratch, used an ad-hoc UI kit instead of `components/fm`, duplicated the API layer, missed onboarding/programs/settings/AI coach, and skipped the workflow (no plan, review or log entry).
+- Removed the generated screens, UI kit, constants and template hooks; kept the Expo project, configs and `src/lib` (auth client). Added a placeholder root layout and index route; updated `tsconfig.json` includes.
+- Added the rebuild plan `docs/plan/mobile-rn-plan.md`: 0 platform setup and configs → 1 styles and tokens → 2 fonts and primitives → 3 app shell and base layouts → 4 API integration → 5 pages one by one → 6 release. Copy in Obsidian: `Startup/fitness-app/mobile-implementation`.
+- Workflow: shared repo moved/renamed locally to `work/multi-agent-workflow`; Claude Code adapter synced (`CLAUDE.md`, `.claude/`); `check.sh --provider both` passes.
+- Committed pending WIP (web PWA, auth storage, mobile auth client) separately; ignored `.DS_Store`, `.claude/settings.local.json`, `graphify-out/`.
+- Refreshed Graphify (code-only): 827 nodes, 1,665 edges; removed files no longer in the graph.
+- Validation: mobile `tsc --noEmit` passes. No runtime check on device yet.
+- Remaining: GitHub repo rename of the workflow repo and remote URL update; open decisions in the plan (web build, light theme in v1, push/offline). Next: slice 0 — platform setup and configs.
