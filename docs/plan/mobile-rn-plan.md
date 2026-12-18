@@ -6,7 +6,7 @@ Branch: `mobile-rebuild`. Old generated screens and UI kit were removed; `src/li
 
 ## Rules for every mobile task (add to `apps/mobile/AGENTS.md`)
 1. **The web app is the source of truth.** Every mobile screen names its web page and components and must match them in structure, copy, states and styles.
-2. Use only tokens from `@fitness-me/shared/tokens`. No new colour, radius, spacing or font values.
+2. Colours and font families/weights come only from `@fitness-me/shared/tokens`. Sizes, spacing, radii and letter-spacing are copied 1:1 from the cited web CSS/TSX — no invented scales.
 3. React Native has no `oklch()` — tokens are stored as hex/rgba, converted once from `apps/web/src/app/globals.css`.
 4. Data access only through the shared API functions; no ad-hoc `fetch`/axios in screens.
 5. One slice or screen per task. No unrelated refactors. Readable, formatted code (no one-line components).
@@ -26,15 +26,19 @@ Branch: `mobile-rebuild`. Old generated screens and UI kit were removed; `src/li
 - Done when: `pnpm --filter @fitness-me/mobile typecheck` and `lint` pass; dev build launches on iOS and Android with the placeholder screen.
 
 ### 1. Styles and tokens
-- [ ] `packages/shared/src/tokens.ts`: dark + light palettes (all `--fm-*` vars as hex), category colours, radii, spacing scale, typography scale, font families.
-- [ ] Mobile `ThemeProvider` + `useTheme()` (system scheme, dark default).
+- [x] `packages/shared/src/tokens.ts` (export `@fitness-me/shared/tokens`): dark + light palettes (same keys as web `T`, hex/rgba), category colours, font families/weights. No spacing/radius/type scales (web has none; values are copied 1:1 per component).
+- [x] Mobile `ThemeProvider` + `useTheme()`: user toggle, default dark, in memory; does not follow the OS scheme.
+- [x] Typecheck (shared, mobile) and lint pass; no hard-coded colours in `apps/mobile/src`.
 - Done when: typecheck passes; no hard-coded colours in `apps/mobile/src` outside tokens.
+- Pending: launch on device with the Expo dev server.
 
 ### 2. Fonts and primitives (markup kit)
 - [ ] Barlow Condensed (700/900) + DM Sans (300–600) via `expo-font`; splash waits for fonts.
 - [ ] Port `apps/web/src/components/fm` to RN: `FmBtn`, `FmBadge`, `AppHeader`, input, card, icons, `T`-style text components. Same names and props as web where possible.
 - [ ] Hidden `/dev/kit` route rendering every primitive and state.
 - Done when: every web `fm` primitive has an RN counterpart using only tokens; architect confirms parity against the web source.
+
+Notes for slice 2: real `fm` exports are `T`, `CAT_COLOR`, `CAT_LABEL`, `Icon` (15 SVG), `FmBadge`, `FmBtn`, `AppHeader`, `FmPageLoader`, `FmEmpty`, `FmExercisePicker`; inputs come from `features/auth/components/AuthPrimitives`. Needs `react-native-svg` and font packages; display weights 600→700, 800→900.
 
 ### 3. App shell and base layouts
 - [ ] Root `_layout.tsx`: providers (theme, fonts, React Query, auth, lang); splash until fonts + session are ready.
@@ -45,10 +49,14 @@ Branch: `mobile-rebuild`. Old generated screens and UI kit were removed; `src/li
 - [ ] Every tab routes to a placeholder built only from `ScreenLayout`.
 - Done when: login → tabs → each placeholder → settings → logout works on a phone; typecheck + lint pass.
 
+Notes for slice 3: guards check the token only and stub onboarding/lang until slice 4; move `lib/i18n.ts` and feature flags to shared.
+
 ### 4. API integration
 - [ ] Move types + request functions from `apps/web/src/features/*/*.api.ts` into `packages/shared` behind an injected HTTP client (web: axios + storage; mobile: SecureStore + refresh, reusing `src/lib`).
 - [ ] Shared React Query keys; delete `apps/mobile/src/lib/fitness-api.ts`.
 - Done when: web and mobile typecheck; web login, dashboard and set logging still work.
+
+Notes for slice 4: web types are canonical over the stale `packages/shared/src/api.ts`; keep web sessionStorage + PWA localStorage token behaviour; validate web with `tsc -p apps/web` and `pnpm --filter web build`.
 
 ### 5. Pages (one per task, in this order)
 | # | Mobile route | Web reference |

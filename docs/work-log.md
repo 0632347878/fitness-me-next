@@ -54,3 +54,11 @@
 - Ignored nested `node_modules/` (e.g. `packages/shared/node_modules`).
 - Validation: `eslint` on `apps/mobile` passes (exit 0); `tsc --noEmit` passes. Peer warning (pre-existing): `@react-native/metro-config` 0.87.0 vs 0.86.2 expected under `apps/web`.
 - Remaining: on the Mac, re-run `pnpm install` with pnpm 10.30.3 (`corepack enable`) so `node_modules` matches the lockfile; dev build on iOS/Android.
+
+## 2026-12-18 — Mobile slice 1: styles and tokens
+
+- `packages/shared/src/tokens.ts` (export `@fitness-me/shared/tokens`): dark/light palettes with the same keys as web `T`, category colours, constants (on-accent, gradient end, placeholder), font families/weights and display weight fallback. oklch values converted to sRGB hex (per-channel clipping; independently re-verified); each value cites its web source line. No spacing/radius/type scales.
+- Mobile `src/theme`: `ThemeProvider`/`useTheme` (user toggle, default dark, in memory, no OS scheme), `letterSpacing(em, fontSize)`; root layout wraps the stack and sets content background; placeholder screen uses theme colours.
+- Docs: rule 2 reworded in `apps/mobile/AGENTS.md` and the plan; plan slice 1 updated and notes for slices 2-4 added.
+- Validation: `tsc --noEmit` passes for `packages/shared` and `apps/mobile`; mobile eslint passes; no colour literals in `apps/mobile/src`; `apps/web` untouched.
+- Pending: Expo dev server on a device/simulator.
