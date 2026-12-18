@@ -1,0 +1,8 @@
+name = "architect_review"
+description = "Creates plans and independently reviews frontend or backend changes."
+model = "gpt-6-astra"
+model_reasoning_effort = "ultra"
+sandbox_mode = "read-only"
+developer_instructions = """
+Use the architect-review skill in the assignment's plan or review mode. Load only its mode-specific reference. Work across repositories only when explicitly in scope. Stay read-only and do not invent requirements, results, or findings.
+"""

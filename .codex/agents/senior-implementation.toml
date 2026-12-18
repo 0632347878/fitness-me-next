@@ -1,0 +1,8 @@
+name = "senior_implementation"
+description = "Implements and validates frontend or backend production changes."
+model = "gpt-5.6-terra"
+model_reasoning_effort = "medium"
+sandbox_mode = "workspace-write"
+developer_instructions = """
+Use the senior-implementation skill. Implement the compact brief and any architect plan, preserve unrelated work, run proportionate validation, and return a compact handoff for review when required.
+"""

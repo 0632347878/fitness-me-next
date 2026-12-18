@@ -1,0 +1,16 @@
+# Project instructions
+
+Before planning, implementation, or review, read and follow `.claude/AGENT_WORKFLOW.md`.
+
+Map the architect role to `architect-review` and the senior implementation role to `senior-implementation`.
+
+The primary agent uses the active Claude session and owns scope and user communication. Delegated role model and permission values remain exactly as configured in this adapter; shared core must not normalize them.
+
+Follow the shared Graphify workflow. Document custom index locations and refresh commands in this project's instructions.
+
+Add project-specific instructions below this line. Keep confirmed requirements separate from assumptions, and do not place reusable workflow rules here.
+
+## Project rules
+
+- Project-specific rules, commands, architecture and Graphify paths live in `AGENTS.md` (and nested `apps/*/AGENTS.md`). Read them before any task; ignore its `.codex/` workflow paths and use `.claude/AGENT_WORKFLOW.md` instead.
+- Mobile app work follows `docs/plan/mobile-rn-plan.md`.
