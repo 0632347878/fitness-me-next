@@ -5,3 +5,6 @@ export * from "@fitness-me/shared/tokens";
 export function letterSpacing(em: number, fontSize: number): number {
   return em * fontSize;
 }
+
+export { fontAssets, fontFamilyFor, type FmFont } from "./fonts";
+export { withAlpha } from "./color";
