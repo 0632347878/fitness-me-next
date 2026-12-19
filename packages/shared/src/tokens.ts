@@ -95,6 +95,10 @@ export const fmConstants = {
   accentGradientEnd: "#e64a00",
   // Input placeholder: globals.css:93
   placeholder: "#3a3a4a",
+  // Spinner track: fm.module.css:51 border 2px solid rgba(0, 0, 0, 0.2)
+  spinnerTrack: "rgba(0, 0, 0, 0.2)",
+  // Auth input border: AuthPrimitives.module.css:51,127 border 1.5px solid #3e3e52
+  authInputBorder: "#3e3e52",
 } as const;
 
 // Fonts: Barlow Condensed (headings) and DM Sans (body), see globals.css.

@@ -90,3 +90,15 @@
 - Restored the real archived design-file names (`FitMe Auth/Dashboard/Exercise Logger.html`, added in `1a2ed21`, removed in `8748257`) in `AGENTS.md`, `apps/web/AGENTS.md`, `docs/design/DESIGN.md`, with recovery commands; AGENTS now say the live web code is the source of truth.
 - Corrected the rename entry (sideloaded `com.fitme.mobile` APK exists; no in-place upgrade) and the grep claim; plan note fixes (FmStyles wording, Icon line range).
 - Docs only; no code checks needed.
+
+## 2026-12-19 — Mobile slice 2: fonts and primitives (in progress)
+
+- [x] deps (expo-google-fonts barlow-condensed/dm-sans, react-native-svg)
+- [x] tokens (`spinnerTrack`, `authInputBorder`)
+- [ ] fonts + splash
+- [ ] FmText + Icon
+- [ ] FmSpinner / FmBtn / FmBadge
+- [ ] AppHeader / FmPageLoader / FmEmpty / constants / barrel
+- [ ] AuthPrimitives
+- [ ] /dev/kit
+- [ ] docs

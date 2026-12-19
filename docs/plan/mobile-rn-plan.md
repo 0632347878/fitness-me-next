@@ -34,7 +34,7 @@ Branch: `mobile-rebuild`. Old generated screens and UI kit were removed; `src/li
 
 ### 2. Fonts and primitives (markup kit)
 - [ ] Barlow Condensed (700/900) + DM Sans (300–600) via `expo-font`; splash waits for fonts.
-- [ ] Port `apps/web/src/components/fm` to RN: `FmBtn`, `FmBadge`, `AppHeader`, input, card, icons, `T`-style text components. Same names and props as web where possible.
+- [ ] Port `apps/web/src/components/fm` to RN: `FmBtn`, `FmBadge`, `AppHeader`, input, icons, `T`-style text components. Same names and props as web where possible.
 - [ ] Hidden `/dev/kit` route rendering every primitive and state.
 - Done when: every web `fm` primitive has an RN counterpart using only tokens; architect confirms parity against the web source.
 
@@ -59,12 +59,14 @@ Notes for slice 3: guards check the token only and stub onboarding/lang until sl
 Notes for slice 4: web types are canonical over the stale `packages/shared/src/api.ts`; keep `ExerciseCategory` importable by `packages/shared/src/tokens.ts` when replacing `api.ts`; keep web sessionStorage + PWA localStorage token behaviour; validate web with `tsc -p apps/web` and `pnpm --filter web build`.
 
 ### 5. Pages (one per task, in this order)
+Note for 5.4: `FmExercisePicker` (+ `MuscleChip`, bucket helpers, `lib/transliterate.ts`) is ported here, not in slice 2; decide the RN Modal/bottom-sheet dropdown approach then.
+
 | # | Mobile route | Web reference |
 |---|---|---|
 | 5.1 | `(auth)/login`, `(auth)/register` | `app/(auth)/login`, `register`, `features/auth` |
 | 5.2 | `onboarding` | `app/onboarding`, `features/onboarding` |
 | 5.3 | dashboard | `app/(app)/dashboard`, `features/dashboard` |
-| 5.4 | workouts list | `app/(app)/workouts`, `WorkoutHistoryCard`, `ActiveWorkoutWidget` |
+| 5.4 | workouts list | `app/(app)/workouts`, `WorkoutHistoryCard`, `ActiveWorkoutWidget`, `FmExercisePicker` |
 | 5.5 | `workouts/[id]` set logger | `SetLogger`, `ExerciseGroupBlock`, `NoteModal`, `AlternativeDrawer` |
 | 5.6 | exercises | `app/(app)/exercises`, `features/exercises` |
 | 5.7 | programs | `app/(app)/programs`, `features/programs`, `features/plans` |
