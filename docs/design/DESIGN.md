@@ -44,21 +44,21 @@
 
 ## Screens Built
 
-### 1. Login (`Repwise Auth.html` → screen: login)
+### 1. Login (`FitMe Auth.html` → screen: login)
 - Email + password fields
 - Forgot password link (placeholder)
 - Log In CTA
 - "Continue with Google" (full-width, real Google logo)
 - Footer: "Sign up" link → Register
 
-### 2. Register (`Repwise Auth.html` → screen: register)
+### 2. Register (`FitMe Auth.html` → screen: register)
 - **Step 1**: Full name + email
 - **Step 2**: Password + live strength meter (3-bar) + requirement checklist
 - Step progress bar (2 segments)
 - "Continue with Google" on step 1
 - Footer: "Log in" link → Login
 
-### 3. User Info / Profile Setup (`Repwise Auth.html` → screen: user-info)
+### 3. User Info / Profile Setup (`FitMe Auth.html` → screen: user-info)
 - Avatar (initials + camera upload button)
 - Body stats: height (cm) + weight (kg) — large numeric inputs
 - Primary goal: 2×2 card grid (Lose Weight, Build Muscle, Endurance, Stay Fit)
@@ -90,7 +90,7 @@
 ## Files
 | File | Description |
 |------|-------------|
-| `Repwise Auth.html` | Login + Register + User Info screens |
+| `FitMe Auth.html` | Login + Register + User Info screens (removed in 8748257; recover with `git show 1a2ed21:"docs/design/FitMe Auth.html"`) |
 | `android-frame.jsx` | AndroidDevice frame component |
 | `tweaks-panel.jsx` | Tweaks panel shell + controls |
 | `design-notes/DESIGN.md` | This file |

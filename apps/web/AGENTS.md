@@ -81,7 +81,7 @@ CSS vars: `--font-barlow-condensed` · `--font-dm-sans`
 ## Design specs location
 
 - Auth screens: `docs/design/Auth Screens.md`
-- Dashboard + Workouts: `docs/design/Repwise Dashboard.html`
+- Dashboard + Workouts: `docs/design/FitMe Dashboard.html` (removed in 8748257; recover with `git show 1a2ed21:"docs/design/FitMe Dashboard.html"`)
 - General design system: `docs/design/DESIGN.md`
 
-**Always check the relevant spec file before styling or building a new screen.**
+**Check the relevant spec before styling or building a new screen.** The HTML specs are archived (recover from git); the live web code is the source of truth.

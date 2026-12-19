@@ -79,10 +79,10 @@ Fonts: `Barlow Condensed` (headings, uppercase) via `--font-barlow-condensed`, `
 
 ## Design Specs
 
-Always consult the relevant spec before building or styling a screen:
+Consult the relevant spec before building or styling a screen. The HTML specs are archived (removed from the tree; recover from git), and the live web code is the source of truth:
 - `docs/design/Auth Screens.md`
-- `docs/design/Repwise Dashboard.html`
-- `docs/design/Repwise Exercise Logger.html`
+- `docs/design/FitMe Dashboard.html` (removed in 8748257; recover with `git show 1a2ed21:"docs/design/FitMe Dashboard.html"`)
+- `docs/design/FitMe Exercise Logger.html` (removed in 8748257; recover with `git show 1a2ed21:"docs/design/FitMe Exercise Logger.html"`)
 - `docs/design/DESIGN.md`
 
 ## Screens Status

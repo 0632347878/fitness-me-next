@@ -72,10 +72,10 @@
 
 ## 2026-12-18 — Brand rename FitMe → Repwise
 
-- Brand is Repwise everywhere (matches web metadata). `app.json`: name `Repwise`, slug/scheme `repwise`, iOS bundle ID and Android package `online.repwise.app`. The bundle ID is new: use it for the first EAS/store setup (no app was published under `com.fitme.mobile`; no `fitme://` links or bundle ID dependencies found in either repo).
+- Brand is Repwise everywhere (matches web metadata). `app.json`: name `Repwise`, slug/scheme `repwise`, iOS bundle ID and Android package `online.repwise.app`. The bundle ID is new: use it for the first EAS/store setup. Not published to any store. An internal sideloaded APK `FitMe-1.0.0.apk` (`com.fitme.mobile`, see backend `worklog.md`) exists; it will not upgrade in place to `online.repwise.app` — uninstall it before installing Repwise builds.
 - Renamed `apps/mobile/README-FITME.md` → `README.md`; updated mobile placeholder text, web auth layout (title, `REPWISE` wordmark), AI coach prompt name, CSS comments and docs (AGENTS, design, styleguide, plan, improvements).
 - Unchanged on purpose: `@fitness-me/*` scope, package/repo names, import paths, past work-log entries, `fitnessme` local DB name in `docs/ARCHITECTURE.md` (connection string, not a brand mention).
-- Validation: tsc passes for shared, mobile and web; mobile eslint passes; final grep for `fitme|fit me` only hits historical work-log lines.
+- Validation: tsc passes for shared, mobile and web; mobile eslint passes; final grep for `fitme|fit me` only hits work-log lines.
 
 ## 2026-12-18 — End of day summary
 
@@ -84,3 +84,9 @@
 - Pending: architect review of `6a2e1ba` + `7d61a89` (running at end of day); `pnpm install` on the Mac with pnpm 10.30.3; first dev build on a device.
 - Open questions: rename local DB `fitnessme` in `docs/ARCHITECTURE.md`; check the longer REPWISE auth logo on narrow screens; design-file references renamed to "Repwise …" may point to files that are not in the repo.
 - Next: slice 2 — fonts and primitives.
+
+## 2026-12-19 — Review fixes for brand rename
+
+- Restored the real archived design-file names (`FitMe Auth/Dashboard/Exercise Logger.html`, added in `1a2ed21`, removed in `8748257`) in `AGENTS.md`, `apps/web/AGENTS.md`, `docs/design/DESIGN.md`, with recovery commands; AGENTS now say the live web code is the source of truth.
+- Corrected the rename entry (sideloaded `com.fitme.mobile` APK exists; no in-place upgrade) and the grep claim; plan note fixes (FmStyles wording, Icon line range).
+- Docs only; no code checks needed.
