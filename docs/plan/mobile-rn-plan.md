@@ -34,7 +34,7 @@ Branch: `mobile-rebuild`. Old generated screens and UI kit were removed; `src/li
 
 ### 2. Fonts and primitives (markup kit)
 - [x] Barlow Condensed (700/900) + DM Sans (300–600) via `expo-font`; splash waits for fonts.
-- [x] Port `apps/web/src/components/fm` to RN: `FmBtn`, `FmBadge`, `AppHeader`, `FmPageLoader`, `FmEmpty`, icons, `FmText`, auth inputs. Same names and props as web where possible (`onClick` is `onPress`; `FmExercisePicker` deferred to 5.4). Pending: on-device check and architect parity review.
+- [x] Port `apps/web/src/components/fm` to RN: `FmBtn`, `FmBadge`, `AppHeader`, `FmPageLoader`, `FmEmpty`, icons, `FmText`, auth inputs. Same names and props as web where possible (`onClick` is `onPress`; `FmExercisePicker` deferred to 5.4). Architect review ✅ after fixes (`fix(mobile): slice 2 review fixes`). Pending: on-device check.
 - [x] Hidden `/dev/kit` route rendering every primitive and state (dev builds only).
 - Done when: every web `fm` primitive has an RN counterpart using only tokens; architect confirms parity against the web source.
 

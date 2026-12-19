@@ -32,7 +32,6 @@ export function FmBadge({ cat, label }: { cat: string; label?: string }) {
 
 const styles = StyleSheet.create({
   badge: {
-    alignSelf: "flex-start",
     alignItems: "center",
     paddingVertical: 2,
     paddingHorizontal: 8,

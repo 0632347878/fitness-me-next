@@ -1,6 +1,8 @@
 import {
   Children,
+  Fragment,
   isValidElement,
+  type ReactElement,
   type ReactNode,
 } from "react";
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
@@ -22,6 +24,22 @@ const SIZES: Record<
   md: { paddingVertical: 11, paddingHorizontal: 20, fontSize: 15 },
   lg: { paddingVertical: 15, paddingHorizontal: 24, fontSize: 17 },
 };
+
+// Unwraps Fragments (recursively) so strings inside them are styled too.
+// `Children.toArray` assigns stable keys; nested keys are kept distinct by
+// prefixing the parent key.
+function flattenChildren(children: ReactNode, prefix = ""): ReactNode[] {
+  return Children.toArray(children).flatMap((child) => {
+    if (isValidElement(child) && child.type === Fragment) {
+      const el = child as ReactElement<{ children?: ReactNode }>;
+      return flattenChildren(el.props.children, `${prefix}${String(el.key)}/`);
+    }
+    if (isValidElement(child) && prefix) {
+      return [{ ...child, key: `${prefix}${String(child.key)}` }];
+    }
+    return [child];
+  });
+}
 
 // Port of FmBtn: apps/web/src/components/fm/index.tsx:158-201,
 // styles fm.module.css:17-57.
@@ -67,10 +85,11 @@ export function FmBtn({
 
   // Strings (and numbers) become uppercase display text; elements (icons,
   // custom text) are rendered as passed.
-  const content = Children.map(children, (child) => {
+  const content = flattenChildren(children).map((child, i) => {
     if (typeof child === "string" || typeof child === "number") {
       return (
         <FmText
+          key={`t${i}`}
           font="display"
           weight={700}
           style={{

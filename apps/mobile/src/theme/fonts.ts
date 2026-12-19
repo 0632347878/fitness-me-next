@@ -20,7 +20,13 @@ export const fontAssets = {
   DMSans_600SemiBold,
 };
 
-const familyByWeight: Record<FmFont, Record<number, string>> = {
+// Keyed by the web tokens' weights: tsc fails if `fontWeights` gains or loses
+// a weight without this table following.
+type FamilyTable = {
+  [F in FmFont]: Record<(typeof fontWeights)[F][number], string>;
+};
+
+const familyByWeight: FamilyTable = {
   display: {
     700: "BarlowCondensed_700Bold",
     900: "BarlowCondensed_900Black",
@@ -63,5 +69,9 @@ function matchWeight(available: readonly number[], desired: number): number {
 
 export function fontFamilyFor(font: FmFont, cssWeight: number): string {
   const weight = matchWeight(fontWeights[font], cssWeight);
-  return familyByWeight[font][weight];
+  const family = (familyByWeight[font] as Record<number, string>)[weight];
+  if (family === undefined) {
+    throw new Error(`No font family for ${font} weight ${weight}`);
+  }
+  return family;
 }

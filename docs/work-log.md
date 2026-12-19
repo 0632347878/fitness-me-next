@@ -103,3 +103,12 @@
 - [x] docs
 - Checks: tsc mobile + shared, eslint, no colour literals, no `fontWeight` outside fonts/FmText, no root `@expo-google-fonts` imports, `apps/web` untouched.
 - Pending: dev-client rebuild (react-native-svg native module), visual check on a device (avatar gradient/ring, fonts, spinner), architect parity review.
+
+## 2026-12-19 — Slice 2 review fixes
+
+- `FmBadge`: removed `alignSelf: "flex-start"` (web badge is inline-flex; the parent decides). Only call sites are in `/dev/kit` inside a row-wrap with `alignItems: center`, so nothing stretches.
+- `FmBtn`: children are flattened through Fragments (recursive helper over `Children.toArray`), so strings inside Fragments get `FmText`.
+- `theme/fonts.ts`: `familyByWeight` is typed from `fontWeights` tokens (tsc fails on a mismatch) and `fontFamilyFor` throws if a family is missing.
+- `AuthPrimitives`: eye glyph `lineHeight: 16` (= font size, web `line-height: 1`); `FButton` loading renders no Text when `loadingLabel` is empty.
+- Typed routes: `.expo/types` is generated only by `expo start`, so it could not be produced here. Run `npx expo start` once on the Mac, then re-run `tsc` in `apps/mobile` (typed `href`s are not checked until then).
+- Checks: tsc mobile + shared, eslint `src`, colour-literal grep all clean.

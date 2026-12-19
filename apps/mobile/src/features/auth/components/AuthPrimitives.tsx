@@ -176,9 +176,11 @@ export function FButton({
             trackColor={fmConstants.onAccent}
             headColor="transparent"
           />
-          <FmText font="display" weight={700} style={labelStyle}>
-            {loadingLabel}
-          </FmText>
+          {loadingLabel ? (
+            <FmText font="display" weight={700} style={labelStyle}>
+              {loadingLabel}
+            </FmText>
+          ) : null}
         </View>
       ) : typeof children === "string" ? (
         <FmText font="display" weight={700} style={labelStyle}>
@@ -248,7 +250,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: "center",
   },
-  toggleGlyph: { color: c.textSub, fontSize: 16 },
+  toggleGlyph: { color: c.textSub, fontSize: 16, lineHeight: 16 },
 
   // css:87-103
   btn: {
