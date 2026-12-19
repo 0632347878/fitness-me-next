@@ -33,12 +33,12 @@ Branch: `mobile-rebuild`. Old generated screens and UI kit were removed; `src/li
 - Pending: launch on device with the Expo dev server.
 
 ### 2. Fonts and primitives (markup kit)
-- [ ] Barlow Condensed (700/900) + DM Sans (300–600) via `expo-font`; splash waits for fonts.
-- [ ] Port `apps/web/src/components/fm` to RN: `FmBtn`, `FmBadge`, `AppHeader`, input, icons, `T`-style text components. Same names and props as web where possible.
-- [ ] Hidden `/dev/kit` route rendering every primitive and state.
+- [x] Barlow Condensed (700/900) + DM Sans (300–600) via `expo-font`; splash waits for fonts.
+- [x] Port `apps/web/src/components/fm` to RN: `FmBtn`, `FmBadge`, `AppHeader`, `FmPageLoader`, `FmEmpty`, icons, `FmText`, auth inputs. Same names and props as web where possible (`onClick` is `onPress`; `FmExercisePicker` deferred to 5.4). Pending: on-device check and architect parity review.
+- [x] Hidden `/dev/kit` route rendering every primitive and state (dev builds only).
 - Done when: every web `fm` primitive has an RN counterpart using only tokens; architect confirms parity against the web source.
 
-Notes for slice 2: real `fm` exports are `T`, `CAT_COLOR`, `CAT_LABEL`, `Icon` (16 SVG: Home, Dumbbell, Search, Chart, Plus, Flame, Timer, ChevDown, Bolt, User, Pencil, Check, ChevLeft, ChevRight, PlusCircle, Calendar; `apps/web/src/components/fm/index.tsx:65-155`), `FmBadge`, `FmBtn`, `AppHeader`, `FmPageLoader`, `FmEmpty`, `FmExercisePicker`, `FmStyles` (`index.tsx:417`, CSS keyframes: no direct RN counterpart; reimplement the keyframes with Animated/Reanimated); inputs come from `features/auth/components/AuthPrimitives`. Needs `react-native-svg` and font packages; display weights 600→700, 800→900. Fonts need one loaded family name per weight (Android ignores `fontWeight` for custom fonts): map family+weight to the loaded names. Web also uses `font-weight: 650` (`ActiveWorkoutWidget.module.css:66`); decide when porting.
+Notes for slice 2: real `fm` exports are `T`, `CAT_COLOR`, `CAT_LABEL`, `Icon` (16 SVG: Home, Dumbbell, Search, Chart, Plus, Flame, Timer, ChevDown, Bolt, User, Pencil, Check, ChevLeft, ChevRight, PlusCircle, Calendar; `apps/web/src/components/fm/index.tsx:65-155`), `FmBadge`, `FmBtn`, `AppHeader`, `FmPageLoader`, `FmEmpty`, `FmExercisePicker`, `FmStyles` (`index.tsx:417`, CSS keyframes: no direct RN counterpart; reimplement the keyframes with Animated/Reanimated); inputs come from `features/auth/components/AuthPrimitives`. Needs `react-native-svg` and font packages; display weights 600→700, 800→900. Fonts need one loaded family name per weight (Android ignores `fontWeight` for custom fonts): map family+weight to the loaded names. Web also uses `font-weight: 650` (`ActiveWorkoutWidget.module.css:66`): decided, `fontFamilyFor` applies CSS font matching, so 650 resolves to DM Sans 600SemiBold. `FmBtn` icons take their colour from `FmColorContext` (web uses `currentColor`).
 
 ### 3. App shell and base layouts
 - [ ] Root `_layout.tsx`: providers (theme, fonts, React Query, auth, lang); splash until fonts + session are ready.

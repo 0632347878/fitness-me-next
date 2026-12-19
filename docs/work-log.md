@@ -91,14 +91,15 @@
 - Corrected the rename entry (sideloaded `com.fitme.mobile` APK exists; no in-place upgrade) and the grep claim; plan note fixes (FmStyles wording, Icon line range).
 - Docs only; no code checks needed.
 
-## 2026-12-19 — Mobile slice 2: fonts and primitives (in progress)
+## 2026-12-19 — Mobile slice 2: fonts and primitives (code done, awaiting device check and review)
 
-- [x] deps (expo-google-fonts barlow-condensed/dm-sans, react-native-svg)
-- [x] tokens (`spinnerTrack`, `authInputBorder`)
-- [ ] fonts + splash
-- [ ] FmText + Icon
-- [ ] FmSpinner / FmBtn / FmBadge
-- [ ] AppHeader / FmPageLoader / FmEmpty / constants / barrel
-- [ ] AuthPrimitives
-- [ ] /dev/kit
-- [ ] docs
+- [x] deps, tokens (`a6905c3`)
+- [x] fonts + splash: `theme/fonts.ts` (`fontAssets`, `fontFamilyFor` with CSS font matching), `theme/color.ts` (`withAlpha`), root `_layout.tsx` holds the splash until fonts load or fail.
+- [x] `FmText`/`fmFont`, `Icon` (16 SVG, path strings diffed against web)
+- [x] `FmSpinner`, `FmBtn`, `FmBadge`
+- [x] `AppHeader`, `FmPageLoader`, `FmEmpty`, `constants`, barrel (`components/fm/index.ts`)
+- [x] `features/auth/components/AuthPrimitives.tsx` (`FInput`, `FButton`, `GhostButton`, `Logo`, always dark palette)
+- [x] `/dev/kit` (dev only) + link on the index screen
+- [x] docs
+- Checks: tsc mobile + shared, eslint, no colour literals, no `fontWeight` outside fonts/FmText, no root `@expo-google-fonts` imports, `apps/web` untouched.
+- Pending: dev-client rebuild (react-native-svg native module), visual check on a device (avatar gradient/ring, fonts, spinner), architect parity review.
