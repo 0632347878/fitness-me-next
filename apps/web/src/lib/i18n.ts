@@ -249,7 +249,7 @@ export const translations = {
     // Settings
     settings: {
       title: "Аккаунт",
-      planFounding: "Founding member",
+      planFounding: "Основатель",
       planPro: "PRO",
       language: "Язык",
       appearance: "Тема",

@@ -38,7 +38,14 @@ export function hasToken(): boolean {
 
 /** A purchase that grants access (webhook-confirmed). */
 export function activePurchase(status: PaymentStatus): "founding" | "monthly" | null {
-  if (status.purchases.some((p) => p.product === "FOUNDING" && p.status === "PAID")) return "founding";
-  if (status.purchases.some((p) => p.product === "MONTHLY" && p.status === "ACTIVE")) return "monthly";
-  return null;
+  // Most recently created entitling purchase wins.
+  const entitling = status.purchases
+    .filter(
+      (p) =>
+        (p.product === "FOUNDING" && p.status === "PAID") ||
+        (p.product === "MONTHLY" && p.status === "ACTIVE"),
+    )
+    .sort((x, y) => Date.parse(y.createdAt) - Date.parse(x.createdAt));
+  if (!entitling.length) return null;
+  return entitling[0].product === "FOUNDING" ? "founding" : "monthly";
 }

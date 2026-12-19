@@ -44,3 +44,16 @@ Delivered
 - Weight 800 -> 900 (Barlow loads 700/900); nav CTA is now "See pricing" -> `#pricing`; refund line merged into `PRICING.note` under the price buttons.
 - Left as is (awaiting user): audience line, "iOS and Android", "Best value", "science-backed".
 - Pending: visual check dark/light at 360/390/768/1280; contrast not measured with a tool.
+
+## 2026-12-19 — Presale P3 review fixes — branch `feat/presale-checkout`
+
+Delivered
+- Branding (release blocker): applied web `src` part of `7d61a89` (auth layout, AI coach prompt, globals.css) as a separate commit; no FitMe/Fit Me left in `apps/web/src`.
+- api-client 401 handler: expired session now goes to `/login?next=<path+search>` (via `withNext`); no `next` when already on `/login` or `/register`.
+- Success page: timeout copy no longer claims payment ("If you completed payment, activation can take a minute..."); page title "Repwise — checkout".
+- Polling: per-run `alive` flag, so StrictMode does not run two chains.
+- `activePurchase`: most recently created entitling purchase wins (was always FOUNDING).
+- i18n RU badge: "Основатель" (PRO kept).
+- `safeNextPath`: also requires same-origin when `window` exists.
+- Checks: tsc via temp tsconfig, only the 2 known shim errors; no `NEXT_PUBLIC_STRIPE`/`sk_`/`whsec_` in `apps/web/src`.
+- Pending: manual run of expired-session flow and StrictMode double-poll check in dev.

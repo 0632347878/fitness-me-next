@@ -15,8 +15,8 @@ type View = "checking" | "login" | "founding" | "monthly" | "timeout";
 // learns about payment from the Stripe webhook) reports a confirmed purchase.
 export function PresaleSuccess() {
   const [view, setView] = useState<View>("checking");
-  const cancelled = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stop = useRef<() => void>(() => {});
 
   const poll = useCallback(() => {
     if (!hasToken()) {
@@ -24,18 +24,23 @@ export function PresaleSuccess() {
       return;
     }
     setView("checking");
+    stop.current();
+    let alive = true;
+    stop.current = () => {
+      alive = false;
+    };
     const started = Date.now();
     const tick = async () => {
       try {
         const found = activePurchase(await getPaymentStatus());
-        if (cancelled.current) return;
+        if (!alive) return;
         if (found) {
           setView(found);
           return;
         }
       } catch {
         // Transient error: keep polling until the deadline.
-        if (cancelled.current) return;
+        if (!alive) return;
       }
       if (Date.now() - started >= POLL_MAX_MS) {
         setView("timeout");
@@ -47,10 +52,9 @@ export function PresaleSuccess() {
   }, []);
 
   useEffect(() => {
-    cancelled.current = false;
     poll();
     return () => {
-      cancelled.current = true;
+      stop.current();
       if (timer.current) clearTimeout(timer.current);
     };
   }, [poll]);
@@ -98,10 +102,9 @@ export function PresaleSuccess() {
 
         {view === "timeout" && (
           <>
-            <h1 className={s.title}>Payment received, activation is taking longer</h1>
+            <h1 className={s.title}>Activation is taking longer</h1>
             <p className={s.body}>
-              Your payment went through, but confirmation is slow. Refresh in a minute — you will not
-              be charged twice.
+              If you completed payment, activation can take a minute — you won&apos;t be charged twice.
             </p>
             <button type="button" onClick={poll} className={s.primary}>Check again</button>
           </>

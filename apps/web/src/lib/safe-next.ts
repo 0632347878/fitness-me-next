@@ -10,6 +10,13 @@ export function safeNextPath(raw: string | null | undefined): string | null {
   if (raw.startsWith("//") || raw.startsWith("/\\")) return null;
   // Control characters / backslashes can be normalised into a host by browsers.
   if (/[\u0000-\u001f\u007f\\]/.test(raw)) return null;
+  if (typeof window !== "undefined") {
+    try {
+      if (new URL(raw, window.location.origin).origin !== window.location.origin) return null;
+    } catch {
+      return null;
+    }
+  }
   return raw;
 }
 
