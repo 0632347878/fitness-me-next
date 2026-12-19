@@ -1,5 +1,27 @@
 # Repwise frontend work log
 
+## 2026-12-19 — Presale P3: Stripe Checkout web integration — branch `feat/presale-checkout`
+
+Scope: web only. Backend contract (branch `feat/stripe-checkout`): `POST /payments/checkout {plan}` -> `{url}` (409 already owned, 503 disabled), `GET /payments/status`. Access is granted only by the Stripe webhook; the web app shows state, no gating. Account required before checkout. No Stripe secret/price ID in the web app.
+
+Delivered
+- `features/payments/payments.api.ts` (`createCheckout`, `getPaymentStatus`, error classifier); called only when a token exists.
+- Landing CTAs: logged out -> `/register?next=/presale?plan=<plan>#pricing`; logged in -> checkout -> Stripe. Button/loading state, 409 ("already have this plan" + app link), 503 (waitlist), generic retry. `?plan=` auto-starts once (param stripped from URL), shows "Redirecting to checkout…". `?checkout=cancel` -> dismissible notice. bfcache `pageshow` resets loading state.
+- `next` support in login/register (`lib/safe-next.ts`: same-origin relative only, rejects `//`, `/\`, absolute, control chars); login<->register links keep `next`.
+- Removed `NEXT_PUBLIC_STRIPE_FOUNDING_LINK` (Payment Link path) and all TODO(P3). RELEASE GATE: P3 is implemented; landing + checkout still ship together (and need the backend deployed with Stripe env).
+- `/presale/success` (noindex): never trusts the query string; polls `/payments/status` every 2s for 30s; PAID founding / ACTIVE monthly -> success + button to `/dashboard`; timeout -> "activation taking longer" with re-check; logged out -> login with `next`.
+- Plan badge ("Founding member" / "PRO") in AccountPopup header from `/payments/status` (display only).
+- `.env.example`: note that Stripe keys live only on the backend.
+
+Checks
+- tsc via temp tsconfig: only the 2 known shim errors (`@vercel/analytics/next`, `@fitness-me/shared/auth`).
+- grep: no `NEXT_PUBLIC_STRIPE`, no `sk_`/`whsec_`/`price_` in `apps/web/src`.
+- Pending (needs Mac + Stripe test mode): end-to-end flows, visual check dark/light at 360/390/768/1280.
+
+Follow-ups / risks
+- Expired access+refresh token during checkout hits the api-client 401 handler -> `/login` without `next`.
+- Existing user landing on /register while logged in is not redirected (unchanged behaviour).
+
 ## 2026-12-19 — Presale landing redesign (P1) — branch `feat/presale-checkout`
 
 Scope: web only, no payment changes. Founding Payment Link behaviour untouched; monthly CTA is a placeholder until P3.
@@ -13,7 +35,7 @@ Delivered
 
 ## 2026-12-19 — Presale P1 review fixes (follow-up to b295f36)
 
-RELEASE GATE: P1 must not be deployed without P3 (account -> Stripe Checkout). Until then the hero/pricing account copy and FAQ "tied to that account" are untrue. Landing ships together with Checkout (user decision). `goFounding`/`goMonthly` carry TODO(P3).
+RELEASE GATE: P3 implemented (account -> Stripe Checkout); landing + checkout ship together (user decision), with the backend deployed and Stripe configured.
 
 Delivered
 - Copy: removed false RPE-logging claim (SetLogger shows target RPE; rest shown on TodayWorkoutPage); body metrics copy now bodyweight/body fat/muscle mass (metrics.api.ts).
