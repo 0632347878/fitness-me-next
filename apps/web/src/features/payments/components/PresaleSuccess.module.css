@@ -1,0 +1,100 @@
+/* Presale success — mobile-first, tokens only. */
+.page {
+  --ps-display: var(--font-barlow-condensed, "Barlow Condensed", sans-serif);
+  --ps-body: var(--font-dm-sans, "DM Sans", sans-serif);
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: var(--fm-bg);
+  color: var(--fm-text-primary);
+  font-family: var(--ps-body);
+}
+.page *, .page *::before, .page *::after { box-sizing: border-box; }
+.page h1, .page p { margin: 0; }
+
+.card {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: 32px 22px;
+  background: var(--fm-bg-card);
+  border: 1.5px solid var(--fm-border);
+  border-radius: 16px;
+}
+
+.logo {
+  font-family: var(--ps-display);
+  font-weight: 900;
+  font-size: 22px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fm-accent-raw);
+}
+
+.title {
+  font-family: var(--ps-display);
+  font-weight: 900;
+  font-size: 28px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.body { font-size: 15px; line-height: 1.5; color: var(--fm-text-sub); }
+
+.check {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  border: 2px solid var(--fm-success);
+  color: var(--fm-text-primary);
+  background: color-mix(in srgb, var(--fm-success) 12%, var(--fm-bg-card));
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid var(--fm-border);
+  border-top-color: var(--fm-accent-raw);
+  animation: ps-spin 0.9s linear infinite;
+}
+@keyframes ps-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+.primary {
+  margin-top: 6px;
+  min-height: 48px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 22px;
+  border: none;
+  border-radius: 12px;
+  background: var(--fm-accent-raw);
+  color: #0d0d12;
+  font-family: var(--ps-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+.primary:focus-visible { outline: 2px solid var(--fm-accent-raw); outline-offset: 2px; }
+
+@media (min-width: 768px) {
+  .card { padding: 40px 32px; }
+  .title { font-size: 34px; }
+}
