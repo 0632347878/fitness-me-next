@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
+import Link from "next/link";
+import { classifyCheckoutError, createCheckout, hasToken, type CheckoutErrorKind } from "@/features/payments";
+import { withNext } from "@/lib/safe-next";
 import {
   BUILDER,
+  CHECKOUT,
   FAQ,
   FEATURES,
   FOOTER,
@@ -158,8 +162,12 @@ function WaitlistForm() {
 
 // ─── Page ───────────────────────────────────────────────────────────────────
 export function PresaleLanding() {
-  const foundingLink = process.env.NEXT_PUBLIC_STRIPE_FOUNDING_LINK;
   const [stickyHidden, setStickyHidden] = useState(false);
+  const [busyPlan, setBusyPlan] = useState<Plan | null>(null);
+  const [redirecting, setRedirecting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<CheckoutErrorKind | null>(null);
+  const [cancelled, setCancelled] = useState(false);
+  const autoStarted = useRef(false);
 
   // Hide the sticky mobile CTA while pricing or the waitlist is on screen.
   useEffect(() => {
@@ -178,21 +186,75 @@ export function PresaleLanding() {
     return () => io.disconnect();
   }, []);
 
-  // Existing behaviour: Payment Link when configured, otherwise the waitlist.
-  // TODO(P3): replace with account -> Stripe Checkout. Release gate: the landing's
-  // account/checkout copy is untrue until then (see docs/work-log.md).
-  function goFounding() {
-    if (foundingLink) {
-      window.location.href = foundingLink;
-    } else {
-      scrollToId("waitlist");
+  // Coming back from Stripe via the browser's back button restores this page
+  // from bfcache with the loading state still set.
+  useEffect(() => {
+    function onShow(e: PageTransitionEvent) {
+      if (e.persisted) {
+        setBusyPlan(null);
+        setRedirecting(false);
+      }
     }
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
+  const startCheckout = useCallback(async (plan: Plan) => {
+    setCheckoutError(null);
+    setBusyPlan(plan);
+    try {
+      const { url } = await createCheckout(plan);
+      setRedirecting(true);
+      window.location.assign(url);
+    } catch (err) {
+      setBusyPlan(null);
+      setRedirecting(false);
+      setCheckoutError(classifyCheckoutError(err));
+    }
+  }, []);
+
+  // One-shot URL handling: `?checkout=cancel` notice and `?plan=` auto-start after
+  // register/login. Both params are removed from the URL so a reload or the back
+  // button cannot start checkout again.
+  useEffect(() => {
+    if (autoStarted.current) return;
+    autoStarted.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const plan = params.get("plan");
+    const wasCancelled = params.get("checkout") === "cancel";
+    if (!plan && !wasCancelled) return;
+    if (wasCancelled) setCancelled(true);
+    params.delete("plan");
+    params.delete("checkout");
+    const qs = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
+    if ((plan === "founding" || plan === "monthly") && hasToken()) {
+      void startCheckout(plan);
+    }
+  }, [startCheckout]);
+
+  function dismissCancelled() {
+    setCancelled(false);
   }
 
-  // TODO(P3): monthly goes through account -> Stripe Checkout (subscription).
-  // Until then it must not reuse the $49 Payment Link, so it lands on the waitlist.
+  // Account first (user decision): logged-out visitors register, then land back here
+  // with ?plan= and checkout starts automatically.
+  function goPlan(plan: Plan) {
+    if (busyPlan) return;
+    if (!hasToken()) {
+      const next = `/presale?plan=${plan}#pricing`;
+      window.location.assign(withNext("/register", next));
+      return;
+    }
+    void startCheckout(plan);
+  }
+
+  function goFounding() {
+    goPlan("founding");
+  }
+
   function goMonthly() {
-    scrollToId("waitlist");
+    goPlan("monthly");
   }
 
   function choose(plan: Plan) {
@@ -227,7 +289,7 @@ export function PresaleLanding() {
             <p className={s.heroAudience}>{HERO.audience}</p>
             <p className={s.heroFounding}>{HERO.founding}</p>
             <div className={s.heroCtaRow}>
-              <button type="button" onClick={goFounding} className={s.primaryCta}>
+              <button type="button" onClick={goFounding} disabled={busyPlan !== null} className={s.primaryCta}>
                 {HERO.primaryCta}
               </button>
               <button type="button" onClick={() => scrollToId("waitlist")} className={s.secondaryCta}>
@@ -261,6 +323,36 @@ export function PresaleLanding() {
         <section id="pricing" className={s.section} aria-labelledby="pricing-title">
           <h2 id="pricing-title" className={s.sectionTitle}>{PRICING.title}</h2>
           <p className={s.sectionLead}>{PRICING.subtitle}</p>
+          {cancelled && (
+            <div role="status" className={s.notice}>
+              <span>{CHECKOUT.cancelled}</span>
+              <button type="button" onClick={dismissCancelled} className={s.noticeClose} aria-label={CHECKOUT.dismiss}>
+                ×
+              </button>
+            </div>
+          )}
+          {redirecting && (
+            <div role="status" className={s.notice}>
+              <span>{CHECKOUT.redirecting}</span>
+            </div>
+          )}
+          {checkoutError && (
+            <div role="alert" className={clsx(s.notice, s.noticeError)}>
+              {checkoutError === "already-owned" && (
+                <span>
+                  {CHECKOUT.alreadyOwned}{" "}
+                  <Link href="/dashboard" className={s.noticeLink}>{CHECKOUT.openApp}</Link>
+                </span>
+              )}
+              {checkoutError === "unavailable" && (
+                <span>
+                  {CHECKOUT.unavailable}{" "}
+                  <a href="#waitlist" className={s.noticeLink}>{CHECKOUT.joinWaitlist}</a>
+                </span>
+              )}
+              {checkoutError === "generic" && <span>{CHECKOUT.generic}</span>}
+            </div>
+          )}
           <div className={s.pricingRow}>
             {PRICING.plans.map((p) => (
               <article key={p.id} className={clsx(s.priceCard, p.highlight && s.highlight)}>
@@ -280,8 +372,14 @@ export function PresaleLanding() {
                     </li>
                   ))}
                 </ul>
-                <button type="button" onClick={() => choose(p.id)} className={clsx(s.priceCta, p.highlight && s.priceCtaMain)}>
-                  {p.cta}
+                <button
+                  type="button"
+                  onClick={() => choose(p.id)}
+                  disabled={busyPlan !== null}
+                  aria-busy={busyPlan === p.id}
+                  className={clsx(s.priceCta, p.highlight && s.priceCtaMain)}
+                >
+                  {busyPlan === p.id ? CHECKOUT.busy : p.cta}
                 </button>
               </article>
             ))}
@@ -335,7 +433,7 @@ export function PresaleLanding() {
 
       {/* Sticky CTA, small screens only */}
       <div className={s.sticky} data-hidden={stickyHidden} aria-hidden={stickyHidden}>
-        <button type="button" onClick={goFounding} className={s.stickyBtn} tabIndex={stickyHidden ? -1 : 0}>
+        <button type="button" onClick={goFounding} disabled={busyPlan !== null} className={s.stickyBtn} tabIndex={stickyHidden ? -1 : 0}>
           Founding access · $49 once
         </button>
       </div>

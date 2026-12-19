@@ -154,3 +154,15 @@ export const WAITLIST = {
 };
 
 export const FOOTER = "© Repwise. Built solo, in the open.";
+
+export const CHECKOUT = {
+  redirecting: "Redirecting to checkout…",
+  cancelled: "Checkout cancelled — no charge made.",
+  dismiss: "Dismiss",
+  alreadyOwned: "You already have this plan.",
+  openApp: "Open the app",
+  unavailable: "Checkout is temporarily unavailable — join the waitlist.",
+  joinWaitlist: "Join the waitlist",
+  generic: "Something went wrong starting checkout. Please try again.",
+  busy: "Please wait…",
+} as const;

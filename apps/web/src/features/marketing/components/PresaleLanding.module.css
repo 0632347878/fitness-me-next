@@ -274,6 +274,33 @@
   color: var(--fm-text-primary);
 }
 .priceCtaMain { border: none; }
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 auto 16px;
+  max-width: 720px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--fm-border);
+  border-radius: 12px;
+  background: var(--fm-bg-card);
+  color: var(--fm-text-primary);
+  font-size: 14px;
+}
+.noticeError { border-color: var(--fm-danger); }
+.noticeLink { color: var(--fm-accent-raw); text-decoration: underline; font-weight: 600; }
+.noticeClose {
+  min-width: 32px;
+  min-height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--fm-text-sub);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.primaryCta:disabled, .priceCta:disabled, .stickyBtn:disabled { opacity: 0.6; cursor: progress; }
 .pricingNote { margin-top: 14px; font-size: 13px; color: var(--fm-text-sub); text-align: center; }
 
 /* Refund */
