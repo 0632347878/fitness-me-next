@@ -36,7 +36,7 @@ export type FeatureStatus = "shipped" | "next" | "coming";
 export const FEATURES: { title: string; body: string; status: FeatureStatus }[] = [
   {
     title: "Workout and set logging",
-    body: "Log sets, reps, load and RPE for each exercise, and review your workout history.",
+    body: "Log sets, reps and load for each exercise, see the target RPE and rest, and review your workout history.",
     status: "shipped",
   },
   {
@@ -51,7 +51,7 @@ export const FEATURES: { title: string; body: string; status: FeatureStatus }[] 
   },
   {
     title: "Body metrics",
-    body: "Track body measurements alongside your training in one place.",
+    body: "Track bodyweight, body fat and muscle mass alongside your training.",
     status: "shipped",
   },
   {
@@ -107,7 +107,7 @@ export const PRICING = {
       cta: "Start monthly",
     },
   ],
-  note: "Create your account, then checkout.",
+  note: "Create your account, then checkout. Full refund any time before public launch.",
 };
 
 export const REFUND = {

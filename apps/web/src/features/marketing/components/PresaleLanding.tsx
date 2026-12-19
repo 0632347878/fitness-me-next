@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import clsx from "clsx";
-import { FmStyles } from "@/components/fm";
 import {
   BUILDER,
   FAQ,
@@ -180,7 +179,8 @@ export function PresaleLanding() {
   }, []);
 
   // Existing behaviour: Payment Link when configured, otherwise the waitlist.
-  // P3 replaces this with account -> Checkout.
+  // TODO(P3): replace with account -> Stripe Checkout. Release gate: the landing's
+  // account/checkout copy is untrue until then (see docs/work-log.md).
   function goFounding() {
     if (foundingLink) {
       window.location.href = foundingLink;
@@ -202,16 +202,14 @@ export function PresaleLanding() {
 
   return (
     <div className={s.page}>
-      <FmStyles />
-
       <header className={s.nav}>
         <span className={s.logo}>Repwise</span>
         <nav aria-label="Page" className={s.navLinks}>
           <a href="#pricing" className={s.navLink}>Pricing</a>
           <a href="#faq" className={s.navLink}>FAQ</a>
-          <button type="button" onClick={goFounding} className={s.navCta}>
-            Get access
-          </button>
+          <a href="#pricing" className={s.navCta}>
+            See pricing
+          </a>
         </nav>
       </header>
 
