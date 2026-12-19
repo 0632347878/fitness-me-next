@@ -107,7 +107,7 @@ export const PRICING = {
       cta: "Start monthly",
     },
   ],
-  note: "Create your account, then checkout. Full refund any time before public launch.",
+  note: "Create your account, then checkout. Full refund any time before public launch. Prices include VAT where applicable.",
 };
 
 export const REFUND = {

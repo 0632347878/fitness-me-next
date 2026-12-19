@@ -1,5 +1,10 @@
 # Repwise frontend work log
 
+## 2026-12-19 — Presale: VAT note — branch `feat/presale-checkout`
+
+- Pricing note now ends with "Prices include VAT where applicable." (`PRICING.note` in `features/marketing/content.ts`, EN only). Matches backend Stripe Tax setup (tax-inclusive prices).
+- Check: tsc via temp tsconfig, only the known `@fitness-me/shared/auth` shim error.
+
 ## 2026-12-19 — Presale P3: Stripe Checkout web integration — branch `feat/presale-checkout`
 
 Scope: web only. Backend contract (branch `feat/stripe-checkout`): `POST /payments/checkout {plan}` -> `{url}` (409 already owned, 503 disabled), `GET /payments/status`. Access is granted only by the Stripe webhook; the web app shows state, no gating. Account required before checkout. No Stripe secret/price ID in the web app.
