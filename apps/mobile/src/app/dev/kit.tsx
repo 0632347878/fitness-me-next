@@ -11,6 +11,13 @@ import {
   FmText,
   Icon,
 } from "../../components/fm";
+import { ScreenLayout } from "../../components/shell/ScreenLayout";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "../../components/shell/states";
+import { SettingsProvider } from "../../lib/settings-context";
 import {
   FButton,
   FInput,
@@ -131,6 +138,30 @@ function KitScreen() {
           body="Create a program to get started."
           action={<FmBtn size="sm">Create</FmBtn>}
         />
+      </Section>
+
+      <Section title="ScreenLayout + states (slice 3)">
+        <SettingsProvider>
+          <View style={{ height: 260 }}>
+            <ScreenLayout title="Layout" onRefresh={async () => {}}>
+              <FmText>Pull to refresh</FmText>
+            </ScreenLayout>
+          </View>
+        </SettingsProvider>
+        <View style={{ height: 160 }}>
+          <LoadingState />
+        </View>
+        <View style={{ height: 240 }}>
+          <EmptyState icon={Icon.Dumbbell} title="Empty" body="Nothing here." />
+        </View>
+        <View style={{ height: 260 }}>
+          <ErrorState
+            title="Error"
+            body="Something went wrong."
+            onRetry={() => {}}
+            retryLabel="Retry"
+          />
+        </View>
       </Section>
 
       <Section title="FmText weights">

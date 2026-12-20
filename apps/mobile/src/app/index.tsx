@@ -1,28 +1,10 @@
-import { Link } from "expo-router";
-import { Text, View } from "react-native";
+import { Redirect } from "expo-router";
 
-import { useTheme } from "../theme";
+import { useAuth } from "../lib/auth-context";
 
-// Placeholder until the app shell lands (docs/plan/mobile-rn-plan.md, slice 3).
+// Entry route. Signed out always goes to /login (web: apps/web/src/app/page.tsx
+// equivalent); the (app) guards handle consent/onboarding.
 export default function Index() {
-  const { colors } = useTheme();
-  return (
-    <View
-      style={{
-        flex: 1,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: colors.bg,
-      }}
-    >
-      <Text style={{ color: colors.textPrimary }}>
-        Repwise mobile — rebuild in progress
-      </Text>
-      {__DEV__ ? (
-        <Link href="/dev/kit" style={{ color: colors.accent, marginTop: 16 }}>
-          Open dev kit
-        </Link>
-      ) : null}
-    </View>
-  );
+  const { signedIn } = useAuth();
+  return <Redirect href={signedIn ? "/dashboard" : "/login"} />;
 }
