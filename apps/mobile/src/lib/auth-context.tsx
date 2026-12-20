@@ -1,7 +1,7 @@
-import * as SecureStore from "expo-secure-store";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { AuthTokens, AuthUser, LoginInput, RegisterInput } from "@fitness-me/shared/auth";
 import { queryClient } from "./query-client";
+import { getToken } from "./token-storage";
 import { api, clearTokens, saveTokens, setUnauthorizedHandler } from "./api-client";
 
 type AuthContextValue = {
@@ -27,8 +27,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setHasToken(false);
       setUser(null);
     });
-    SecureStore.getItemAsync("accessToken")
-      .then((accessToken) => accessToken || SecureStore.getItemAsync("refreshToken"))
+    getToken("accessToken")
+      .then((accessToken) => accessToken || getToken("refreshToken"))
       .then((token) => {
         setHasToken(Boolean(token));
         setReady(true);
@@ -55,7 +55,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       queryClient.clear();
       // Capture the token first: the server logout runs in the background
       // after the local session is gone.
-      const token = await SecureStore.getItemAsync("accessToken");
+      const token = await getToken("accessToken");
       await clearTokens();
       setHasToken(false);
       setUser(null);

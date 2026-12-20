@@ -7,3 +7,7 @@ const rawApiUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
 export const env = {
   apiUrl: (rawApiUrl || DEFAULT_API_URL).replace(/\/+$/, ""),
 } as const;
+
+if (__DEV__) {
+  console.log(`[env] API URL: ${env.apiUrl}`);
+}

@@ -1,7 +1,7 @@
-import * as SecureStore from "expo-secure-store";
 import type { AuthTokens } from "@fitness-me/shared/auth";
 
 import { env } from "./env";
+import { deleteToken, getToken, setToken } from "./token-storage";
 
 const API_URL = env.apiUrl;
 // Thrown for every non-OK API response. `message` is the server message when
@@ -28,20 +28,20 @@ export function setUnauthorizedHandler(handler: () => void) {
 
 export async function saveTokens(tokens: Pick<AuthTokens, "accessToken" | "refreshToken">) {
   await Promise.all([
-    SecureStore.setItemAsync("accessToken", tokens.accessToken),
-    SecureStore.setItemAsync("refreshToken", tokens.refreshToken),
+    setToken("accessToken", tokens.accessToken),
+    setToken("refreshToken", tokens.refreshToken),
   ]);
 }
 
 export async function clearTokens() {
   await Promise.all([
-    SecureStore.deleteItemAsync("accessToken"),
-    SecureStore.deleteItemAsync("refreshToken"),
+    deleteToken("accessToken"),
+    deleteToken("refreshToken"),
   ]);
 }
 
 async function refreshAccessToken() {
-  const refreshToken = await SecureStore.getItemAsync("refreshToken");
+  const refreshToken = await getToken("refreshToken");
   if (!refreshToken) return null;
   const response = await fetch(`${API_URL}/auth/refresh`, {
     method: "POST",
@@ -56,7 +56,7 @@ async function refreshAccessToken() {
 }
 
 export async function api<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
-  const token = await SecureStore.getItemAsync("accessToken");
+  const token = await getToken("accessToken");
   const response = await fetch(`${API_URL}${path}`, {
     ...init,
     headers: {
@@ -69,14 +69,14 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
   const canRefresh = path === "/auth/me" || !path.startsWith("/auth/");
   if (response.status === 401 && canRefresh) {
     if (retry) {
-      const currentToken = await SecureStore.getItemAsync("accessToken");
+      const currentToken = await getToken("accessToken");
       if (currentToken && currentToken !== token) return api<T>(path, init, false);
 
       refreshPromise ??= refreshAccessToken().finally(() => { refreshPromise = null; });
       if (await refreshPromise) return api<T>(path, init, false);
     }
 
-    if (token === await SecureStore.getItemAsync("accessToken")) {
+    if (token === await getToken("accessToken")) {
       await clearTokens();
       onUnauthorized?.();
     }
