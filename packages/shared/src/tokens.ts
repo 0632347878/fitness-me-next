@@ -99,6 +99,8 @@ export const fmConstants = {
   spinnerTrack: "rgba(0, 0, 0, 0.2)",
   // Auth input border: AuthPrimitives.module.css:51,127 border 1.5px solid #3e3e52
   authInputBorder: "#3e3e52",
+  // Password strength "Strong" colour: RegisterForm.tsx:22, RegisterForm.module.css:150-151
+  strengthStrong: "#4ade80",
   // Account sheet backdrop: AccountPopup.module.css:6 rgba(0, 0, 0, 0.6) (web also blurs 2px; not ported)
   backdrop: "rgba(0, 0, 0, 0.6)",
   // Account sheet shadow colour: AccountPopup.module.css:22 -12px 0 40px rgba(0, 0, 0, 0.5)

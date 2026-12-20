@@ -4,6 +4,21 @@ import type { AuthTokens } from "@fitness-me/shared/auth";
 import { env } from "./env";
 
 const API_URL = env.apiUrl;
+// Thrown for every non-OK API response. `message` is the server message when
+// there is one, otherwise "Request failed (status)"; `serverMessage` is set only
+// when the server sent a message (web reads `error.response.data.message`).
+export class ApiError extends Error {
+  status: number;
+  serverMessage?: string;
+
+  constructor(message: string, status: number, serverMessage?: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.serverMessage = serverMessage;
+  }
+}
+
 let refreshPromise: Promise<string | null> | null = null;
 let onUnauthorized: (() => void) | undefined;
 
@@ -70,7 +85,7 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
   if (!response.ok) {
     const body = await response.json().catch(() => ({})) as { message?: string | string[] };
     const message = Array.isArray(body.message) ? body.message.join(", ") : body.message;
-    throw new Error(message ?? `Request failed (${response.status})`);
+    throw new ApiError(message ?? `Request failed (${response.status})`, response.status, message || undefined);
   }
 
   if (response.status === 204) return undefined as T;

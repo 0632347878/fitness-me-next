@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type Ref } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -50,6 +50,12 @@ export function FInput({
   placeholder,
   error,
   autoComplete,
+  autoCapitalize,
+  textContentType,
+  returnKeyType,
+  onSubmitEditing,
+  submitBehavior,
+  ref,
   value,
   onChangeText,
   onBlur,
@@ -60,6 +66,12 @@ export function FInput({
   placeholder?: string;
   error?: string;
   autoComplete?: TextInputProps["autoComplete"];
+  autoCapitalize?: TextInputProps["autoCapitalize"];
+  textContentType?: TextInputProps["textContentType"];
+  returnKeyType?: TextInputProps["returnKeyType"];
+  onSubmitEditing?: TextInputProps["onSubmitEditing"];
+  submitBehavior?: TextInputProps["submitBehavior"];
+  ref?: Ref<TextInput>;
   value: string;
   onChangeText: (text: string) => void;
   onBlur?: () => void;
@@ -93,6 +105,7 @@ export function FInput({
       ) : null}
       <View>
         <TextInput
+          ref={ref}
           nativeID={id}
           accessibilityLabel={label}
           value={value}
@@ -105,8 +118,14 @@ export function FInput({
           placeholder={placeholder}
           placeholderTextColor={fmConstants.placeholder}
           autoComplete={autoComplete}
+          textContentType={textContentType}
+          returnKeyType={returnKeyType}
+          onSubmitEditing={onSubmitEditing}
+          submitBehavior={submitBehavior}
           keyboardType={type === "email" ? "email-address" : "default"}
-          autoCapitalize={type === "text" ? "sentences" : "none"}
+          autoCapitalize={
+            autoCapitalize ?? (type === "text" ? "sentences" : "none")
+          }
           autoCorrect={false}
           secureTextEntry={isPassword && !show}
           style={[
@@ -129,6 +148,7 @@ export function FInput({
       </View>
       {/* always reserve space so layout doesn't shift */}
       <FmText
+        accessibilityLiveRegion="polite"
         style={{ color: c.danger, fontSize: 11, minHeight: 16 }}
       >
         {error ?? ""}
