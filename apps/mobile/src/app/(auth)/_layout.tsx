@@ -2,7 +2,6 @@ import { Slot } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import {
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   View,
@@ -20,10 +19,11 @@ export default function AuthLayout() {
   return (
     <View style={styles.page}>
       <StatusBar style="light" />
-      {/* Keeps focused inputs above the keyboard (no web equivalent). */}
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      {/* Keeps focused inputs above the keyboard (no web equivalent).
+          "padding" on both platforms: Android is edge-to-edge in Expo 57, so the
+          window does not resize for the keyboard. See Expo keyboard-handling guide
+          (docs.expo.dev/guides/keyboard-handling). */}
+      <KeyboardAvoidingView style={styles.flex} behavior="padding"
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"

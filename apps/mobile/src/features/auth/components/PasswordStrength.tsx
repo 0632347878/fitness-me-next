@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  checkMark: { fontSize: 9, lineHeight: 9, color: c.bg },
+  checkMark: { fontSize: 9, color: c.bg },
   // :149-152
   checkDotOk: {
     borderColor: fmConstants.strengthStrong,

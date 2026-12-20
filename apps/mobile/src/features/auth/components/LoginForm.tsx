@@ -1,9 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginInput } from "@fitness-me/shared/auth";
 import { Link } from "expo-router";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { StyleSheet, View, type TextInput } from "react-native";
+import { AccessibilityInfo, StyleSheet, View, type TextInput } from "react-native";
 
 import { FmText, fmFont } from "../../../components/fm";
 import { letterSpacing, palettes, withAlpha } from "../../../theme";
@@ -30,6 +30,15 @@ export function LoginForm() {
   const apiError = error ? apiErrorMessage(error, "Login failed") : null;
 
   const submit = handleSubmit((values) => mutate(values));
+  // Single guarded entry point so the return key cannot double-submit.
+  const onSubmit = () => {
+    if (!isPending) void submit();
+  };
+
+  // iOS does not announce accessibilityLiveRegion; announce explicitly.
+  useEffect(() => {
+    if (apiError) AccessibilityInfo.announceForAccessibility(apiError);
+  }, [apiError]);
 
   return (
     <>
@@ -92,7 +101,7 @@ export function LoginForm() {
                 textContentType="password"
                 placeholder="••••••••"
                 returnKeyType="go"
-                onSubmitEditing={() => void submit()}
+                onSubmitEditing={onSubmit}
                 error={errors.password?.message}
                 value={value}
                 onChangeText={onChange}
@@ -103,7 +112,7 @@ export function LoginForm() {
           <FButton
             loading={isPending}
             loadingLabel="SIGNING IN…"
-            onPress={() => void submit()}
+            onPress={onSubmit}
           >
             LOG IN
           </FButton>

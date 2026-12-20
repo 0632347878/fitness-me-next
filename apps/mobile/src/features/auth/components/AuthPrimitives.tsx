@@ -217,13 +217,16 @@ export function FButton({
 export function GhostButton({
   children,
   onPress,
+  accessibilityLabel,
 }: {
   children: ReactNode;
   onPress: () => void;
+  accessibilityLabel?: string;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       style={styles.ghostBtn}
     >

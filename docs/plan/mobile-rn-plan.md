@@ -64,7 +64,7 @@ Note for 5.4: `FmExercisePicker` (+ `MuscleChip`, bucket helpers, `lib/translite
 
 | # | Mobile route | Web reference |
 |---|---|---|
-| 5.1 [x] | `(auth)/login`, `(auth)/register` | `app/(auth)/login`, `register`, `features/auth` |
+| 5.1 [ ] | `(auth)/login`, `(auth)/register` | `app/(auth)/login`, `register`, `features/auth` |
 | 5.2 | `onboarding` | `app/onboarding`, `features/onboarding` |
 | 5.3 | dashboard | `app/(app)/dashboard`, `features/dashboard` |
 | 5.4 | workouts list | `app/(app)/workouts`, `WorkoutHistoryCard`, `ActiveWorkoutWidget`, `FmExercisePicker` |

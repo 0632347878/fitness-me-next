@@ -1,9 +1,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema, type RegisterInput } from "@fitness-me/shared/auth";
 import { Link } from "expo-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
-import { Pressable, StyleSheet, View, type TextInput } from "react-native";
+import {
+  AccessibilityInfo,
+  Pressable,
+  StyleSheet,
+  View,
+  type TextInput,
+} from "react-native";
 
 import { FmText, fmFont } from "../../../components/fm";
 import { letterSpacing, palettes, withAlpha } from "../../../theme";
@@ -46,9 +52,18 @@ export function RegisterForm() {
 
   // RegisterForm.tsx:204-208; the auth context drops `confirmPassword`.
   const submit = handleSubmit((values) => mutate(values));
+  // Single guarded entry point so the return key cannot double-submit.
+  const onSubmit = () => {
+    if (!isPending) void submit();
+  };
 
   // RegisterForm.tsx:210
   const apiError = error ? apiErrorMessage(error, "Registration failed") : null;
+
+  // iOS does not announce accessibilityLiveRegion; announce explicitly.
+  useEffect(() => {
+    if (apiError) AccessibilityInfo.announceForAccessibility(apiError);
+  }, [apiError]);
 
   return (
     <>
@@ -57,6 +72,7 @@ export function RegisterForm() {
         {step === 2 ? (
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel="Back"
             onPress={() => setStep(1)}
             hitSlop={8}
             style={styles.backBtn}
@@ -185,7 +201,7 @@ export function RegisterForm() {
                   autoComplete="new-password"
                   textContentType="newPassword"
                   returnKeyType="go"
-                  onSubmitEditing={() => void submit()}
+                  onSubmitEditing={onSubmit}
                   error={errors.confirmPassword?.message}
                   value={value}
                   onChangeText={onChange}
@@ -197,11 +213,11 @@ export function RegisterForm() {
               <FButton
                 loading={isPending}
                 loadingLabel="CREATING…"
-                onPress={() => void submit()}
+                onPress={onSubmit}
               >
                 CREATE ACCOUNT
               </FButton>
-              <GhostButton onPress={() => setStep(1)}>← Back</GhostButton>
+              <GhostButton accessibilityLabel="Back" onPress={() => setStep(1)}>← Back</GhostButton>
             </View>
           </View>
         ) : null}

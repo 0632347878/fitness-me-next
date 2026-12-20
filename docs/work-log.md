@@ -150,3 +150,12 @@
 - After register the guard lands on the dashboard until 5.2 (`TODO(5.2)` in `useRegister`).
 - Checks: tsc mobile + shared pass; eslint not runnable here (unrs-resolver native binding is darwin-only), manual hooks check clean; colour-literal grep clean; `apps/web` untouched; copy-string script against the web files found no differences.
 - Pending: device check (iOS/Android), architect parity review; if register errors do not update under the React Compiler, add `"use no memo"` to `RegisterForm`.
+
+## 2026-12-20 — Mobile slice 5.1: review fixes
+
+- `(auth)/_layout`: `KeyboardAvoidingView behavior="padding"` on both platforms (Android is edge-to-edge in Expo 57, the window does not resize); dropped the `Platform` import; cited the Expo keyboard-handling guide.
+- Login/Register: one guarded `onSubmit` (`if (!isPending) void submit()`) used by the button and the return key, so the return key cannot double-submit.
+- Accessibility: `announceForAccessibility(apiError)` on error change (iOS ignores live regions); back controls on register step 2 labelled "Back" (`GhostButton` gained optional `accessibilityLabel`); removed `lineHeight: 9` from the `PasswordStrength` check mark to avoid clipping.
+- Plan: 5.1 unticked until the device check passes.
+- Separate task (not fixed here): the shared `registerSchema` optional-name bug, where an empty name fails `min(2)`, blocks step 1 and needs a fix in `packages/shared`.
+- Checks: tsc mobile + shared, manual hooks check, colour-literal grep (see commit). Device check still pending.
