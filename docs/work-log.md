@@ -159,3 +159,13 @@
 - Plan: 5.1 unticked until the device check passes.
 - Separate task (not fixed here): the shared `registerSchema` optional-name bug, where an empty name fails `min(2)`, blocks step 1 and needs a fix in `packages/shared`.
 - Checks: tsc mobile + shared, manual hooks check, colour-literal grep (see commit). Device check still pending.
+
+## 2026-12-20 — Mobile runtime audit fixes
+
+- Audit findings fixed: H3 register blocked by an empty optional name; H2 web not runnable; M1 silent network/storage errors; L1-L3 AccountSheet/gitignore; H1 run DX.
+- H3: `registerSchema.name` is `string().trim().optional().transform(v => v || undefined).pipe(string().min(2).max(100).optional())` (same messages). Empty or blank name becomes `undefined`, so `register` never sends `name: ""`. A `z.preprocess` variant made the input type `unknown` and broke RHF/zodResolver typing in mobile, hence the pipe. Affects web `RegisterForm` too (bug fix); input/output types unchanged (`name?: string`).
+- H2: `lib/token-storage.ts` (SecureStore) and `token-storage.web.ts` (localStorage, SSR-guarded); `api-client.ts` and `auth-context.tsx` use only these. Web is a dev convenience, not a target.
+- M1: `env.ts` logs the API URL once in `__DEV__`; `apiErrorMessage` appends `: <err.message>` for non-`ApiError` errors in `__DEV__` only.
+- L1/L2: `AccountSheet` uses `progress.set(...)`; Modal gets `navigationBarTranslucent`. L3: `/ios` and `/android` were already ignored in `apps/mobile/.gitignore`; no change.
+- H1: scripts `start:go`, `start:dev`; README "Running" section (Expo Go vs dev build, backend selection, `-c` after env changes).
+- Checks: tsc mobile, shared, web (auth feature, /tmp tsconfig) pass; zod runtime check of the name cases; colour-literal grep; manual hooks check. Not verified: on-device behaviour, web bundle in a browser, eslint.

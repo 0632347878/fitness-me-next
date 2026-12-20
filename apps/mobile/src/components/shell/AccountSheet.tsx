@@ -79,13 +79,15 @@ export function AccountSheet() {
   const progress = useSharedValue(0);
   useEffect(() => {
     if (isOpen) {
-      progress.value = 0;
-      progress.value = withTiming(1, {
-        duration: 220,
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
-      });
+      progress.set(0);
+      progress.set(
+        withTiming(1, {
+          duration: 220,
+          easing: Easing.bezier(0.22, 1, 0.36, 1),
+        }),
+      );
     } else {
-      progress.value = 0;
+      progress.set(0);
     }
   }, [isOpen, progress]);
 
@@ -105,6 +107,7 @@ export function AccountSheet() {
       transparent
       animationType="none"
       statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={close}
     >
       <Pressable
