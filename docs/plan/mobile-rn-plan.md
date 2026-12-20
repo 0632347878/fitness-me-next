@@ -41,15 +41,15 @@ Branch: `mobile-rebuild`. Old generated screens and UI kit were removed; `src/li
 Notes for slice 2: real `fm` exports are `T`, `CAT_COLOR`, `CAT_LABEL`, `Icon` (16 SVG: Home, Dumbbell, Search, Chart, Plus, Flame, Timer, ChevDown, Bolt, User, Pencil, Check, ChevLeft, ChevRight, PlusCircle, Calendar; `apps/web/src/components/fm/index.tsx:65-155`), `FmBadge`, `FmBtn`, `AppHeader`, `FmPageLoader`, `FmEmpty`, `FmExercisePicker`, `FmStyles` (`index.tsx:417`, CSS keyframes: no direct RN counterpart; reimplement the keyframes with Animated/Reanimated); inputs come from `features/auth/components/AuthPrimitives`. Needs `react-native-svg` and font packages; display weights 600→700, 800→900. Fonts need one loaded family name per weight (Android ignores `fontWeight` for custom fonts): map family+weight to the loaded names. Web also uses `font-weight: 650` (`ActiveWorkoutWidget.module.css:66`): decided, `fontFamilyFor` applies CSS font matching, so 650 resolves to DM Sans 600SemiBold. `FmBtn` icons take their colour from `FmColorContext` (web uses `currentColor`).
 
 ### 3. App shell and base layouts
-- [ ] Root `_layout.tsx`: providers (theme, fonts, React Query, auth, lang); splash until fonts + session are ready.
-- [ ] Route groups mirroring web: `(auth)` (centered layout like `app/(auth)/layout.tsx`) and `(app)` with a guard (no token → login; onboarding not complete → onboarding).
-- [ ] Bottom tab bar from `app/(app)/layout.tsx`: Home, Workouts, Programs, Exercises, Metrics + account button (settings sheet). Same icons, EN/RU labels, active state; safe-area aware.
-- [ ] `ScreenLayout`: safe area, `AppHeader`, scroll + pull-to-refresh, spacing copied from the web layout CSS; shared `LoadingState`, `EmptyState`, `ErrorState`.
-- [ ] Global slots: `ActiveWorkoutWidget` above the tab bar (wired in 5.4), AI coach entry behind a feature flag.
-- [ ] Every tab routes to a placeholder built only from `ScreenLayout`.
+- [x] Root `_layout.tsx`: providers (theme, fonts, React Query, auth, lang); splash until fonts + session are ready.
+- [x] Route groups mirroring web: `(auth)` (centered layout like `app/(auth)/layout.tsx`) and `(app)` with a guard (no token → login; onboarding not complete → onboarding).
+- [x] Bottom tab bar from `app/(app)/layout.tsx`: Home, Workouts, Programs, Exercises, Metrics + account button (settings sheet). Same icons, EN/RU labels, active state; safe-area aware.
+- [x] `ScreenLayout`: safe area, `AppHeader`, scroll + pull-to-refresh, spacing copied from the web layout CSS; shared `LoadingState`, `EmptyState`, `ErrorState`.
+- [x] Global slots: `ActiveWorkoutWidget` above the tab bar (wired in 5.4), AI coach entry behind a feature flag.
+- [x] Every tab routes to a placeholder built only from `ScreenLayout`.
 - Done when: login → tabs → each placeholder → settings → logout works on a phone; typecheck + lint pass.
 
-Notes for slice 3: guards check the token only and stub onboarding/lang until slice 4; move `lib/i18n.ts` and feature flags to shared. Status bar style must follow `useTheme().theme`: `app.json` `userInterfaceStyle` is currently "dark" but the light theme ships in v1, so set it to "automatic" or handle it in the shell (decide in slice 3).
+Notes for slice 3: `lib/i18n.ts`, `config/feature-flags.json`, `lib/feature-flags.ts` and `lib/settings-context.tsx` are copied from web (commit `49f9b30`, header comments) and `lang-context` is in-memory; dedupe into shared and sync the language with `/users/me` in slice 4, after the presale merge. Guards are `Stack.Protected` in the root layout (`(auth)` when signed out; `(app)` when signed in and consent/onboarding gates pass); `lib/gates.ts` stubs return ok (consent: slice 4; onboarding: 5.2). Signed out always redirects to `/login`. Status bar is set manually from `useTheme().theme` (`expo-status-bar` + `expo-system-ui`), `userInterfaceStyle` stays "dark"; `(auth)` is always dark. Gaps: no backdrop blur on the account sheet, legal links in the sheet are commented out until web legal pages exist, login/register are placeholders until 5.1. After `npx expo start` once on the Mac, re-run typecheck (typed routes).
 
 ### 4. API integration
 - [ ] Move types + request functions from `apps/web/src/features/*/*.api.ts` into `packages/shared` behind an injected HTTP client (web: axios + storage; mobile: SecureStore + refresh, reusing `src/lib`).
