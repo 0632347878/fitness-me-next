@@ -99,6 +99,10 @@ export const fmConstants = {
   spinnerTrack: "rgba(0, 0, 0, 0.2)",
   // Auth input border: AuthPrimitives.module.css:51,127 border 1.5px solid #3e3e52
   authInputBorder: "#3e3e52",
+  // Account sheet backdrop: AccountPopup.module.css:6 rgba(0, 0, 0, 0.6) (web also blurs 2px; not ported)
+  backdrop: "rgba(0, 0, 0, 0.6)",
+  // Account sheet shadow colour: AccountPopup.module.css:22 -12px 0 40px rgba(0, 0, 0, 0.5)
+  panelShadow: "rgba(0, 0, 0, 0.5)",
 } as const;
 
 // Fonts: Barlow Condensed (headings) and DM Sans (body), see globals.css.

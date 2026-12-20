@@ -5,6 +5,9 @@ import { api, clearTokens, saveTokens, setUnauthorizedHandler } from "./api-clie
 
 type AuthContextValue = {
   user: AuthUser | null;
+  // A token is stored (or was just issued). Route guards use this, so the app
+  // opens without waiting for `/auth/me` to answer.
+  signedIn: boolean;
   ready: boolean;
   login: (input: LoginInput) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
@@ -15,13 +18,20 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [hasToken, setHasToken] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setUnauthorizedHandler(() => setUser(null));
+    setUnauthorizedHandler(() => {
+      setHasToken(false);
+      setUser(null);
+    });
     SecureStore.getItemAsync("accessToken")
       .then((accessToken) => accessToken || SecureStore.getItemAsync("refreshToken"))
-      .then((token) => token ? api<AuthUser>("/auth/me") : null)
+      .then((token) => {
+        setHasToken(Boolean(token));
+        return token ? api<AuthUser>("/auth/me") : null;
+      })
       .then(setUser)
       .catch(() => setUser(null))
       .finally(() => setReady(true));
@@ -29,20 +39,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function accept(tokens: AuthTokens) {
     await saveTokens(tokens);
+    setHasToken(true);
     setUser(tokens.user);
   }
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
+    signedIn: hasToken,
     ready,
     login: async (input) => accept(await api<AuthTokens>("/auth/login", { method: "POST", body: JSON.stringify(input) })),
     register: async ({ confirmPassword: _, ...input }) => accept(await api<AuthTokens>("/auth/register", { method: "POST", body: JSON.stringify(input) })),
     logout: async () => {
       await api<void>("/auth/logout", { method: "POST" }).catch(() => undefined);
       await clearTokens();
+      setHasToken(false);
       setUser(null);
     },
-  }), [user, ready]);
+  }), [user, hasToken, ready]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
