@@ -126,3 +126,9 @@
 - `ScreenLayout`: padding 16/20/20 and default gap 16 (web dashboard css 85,88); workouts/exercises pass `gap={14}`.
 - `AccountSheet` resets `progress` on close; `gates.ts` TODO about the index redirect loop; web line citations fixed in `TabBar` and root layout.
 - Plan doc: stubs marked, pending on-device check, Danger zone in Gaps.
+
+## 2026-12-20 — Mobile: single React copy in Metro
+
+- Bug: `Invalid hook call ... more than one copy of React` on device. Cause: hoisted pnpm; web pins react 19.2.4, mobile 19.2.3, so root `react` is 19.2.4 (used by hoisted `react-native`) and `apps/mobile/node_modules/react` is 19.2.3 (used by app code).
+- Fix: `apps/mobile/metro.config.js` `resolveRequest` forces `react` and `react/*` to resolve from `apps/mobile`. `apps/mobile` has no `react-dom`, so only `react` is pinned. No version or lockfile changes.
+- Retest on the Mac: `cd apps/mobile && npx expo start -c` (clears the Metro cache).

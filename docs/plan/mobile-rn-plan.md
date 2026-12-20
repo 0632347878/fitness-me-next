@@ -57,7 +57,7 @@ Notes for slice 3: `lib/i18n.ts`, `config/feature-flags.json`, `lib/feature-flag
 - [ ] Shared React Query keys; delete `apps/mobile/src/lib/fitness-api.ts`.
 - Done when: web and mobile typecheck; web login, dashboard and set logging still work.
 
-Notes for slice 4: web types are canonical over the stale `packages/shared/src/api.ts`; keep `ExerciseCategory` importable by `packages/shared/src/tokens.ts` when replacing `api.ts`; keep web sessionStorage + PWA localStorage token behaviour; validate web with `tsc -p apps/web` and `pnpm --filter web build`.
+Notes for slice 4: web types are canonical over the stale `packages/shared/src/api.ts`; keep `ExerciseCategory` importable by `packages/shared/src/tokens.ts` when replacing `api.ts`; keep web sessionStorage + PWA localStorage token behaviour; validate web with `tsc -p apps/web` and `pnpm --filter web build`. React versions differ between web (19.2.4) and mobile (19.2.3); Metro pins `react` to `apps/mobile` as a workaround (`metro.config.js`). Long-term: align React versions across web and mobile (e.g. root `pnpm.overrides`) after the presale branch merges, then drop the Metro pin.
 
 ### 5. Pages (one per task, in this order)
 Note for 5.4: `FmExercisePicker` (+ `MuscleChip`, bucket helpers, `lib/transliterate.ts`) is ported here, not in slice 2; decide the RN Modal/bottom-sheet dropdown approach then.
