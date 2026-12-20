@@ -6,14 +6,11 @@ const { getDefaultConfig } = require("expo/metro-config");
 const config = getDefaultConfig(__dirname);
 config.resolver.unstable_enablePackageExports = true;
 
-// Hoisted pnpm monorepo with different React pins: apps/web uses 19.2.4 and
-// apps/mobile 19.2.3, so the root node_modules/react is 19.2.4 while
-// apps/mobile/node_modules/react is 19.2.3. react-native (hoisted at the root)
-// would load the root copy and app code the mobile copy -> two React copies ->
-// "Invalid hook call". Force every `react` / `react/*` import (jsx-runtime,
-// compiler-runtime, ...) to resolve from apps/mobile, whoever imports it.
-// apps/mobile has no own react-dom (not used by native), so only react is pinned.
-// See the Expo monorepo guide. Long-term fix: align React versions across apps.
+// React versions are aligned across the monorepo (pnpm-workspace.yaml `overrides`
+// pin react/react-dom to 19.2.3, the version Expo SDK 57 / RN 0.86 require), so
+// there should be a single copy. This pin is belt-and-braces: every `react` /
+// `react/*` import (jsx-runtime, compiler-runtime, ...) resolves from apps/mobile
+// whoever imports it, so a stale nested copy can never produce "Invalid hook call".
 const mobilePackageJson = path.join(__dirname, "package.json");
 const defaultResolveRequest = config.resolver.resolveRequest;
 

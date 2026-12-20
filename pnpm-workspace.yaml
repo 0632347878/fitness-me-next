@@ -3,3 +3,8 @@ packages:
   - "packages/*"
 
 nodeLinker: hoisted
+
+# One React for web + mobile: Expo SDK 57 / RN 0.86 require react 19.2.3 exactly.
+overrides:
+  react: 19.2.3
+  react-dom: 19.2.3

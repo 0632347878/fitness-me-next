@@ -132,3 +132,11 @@
 - Bug: `Invalid hook call ... more than one copy of React` on device. Cause: hoisted pnpm; web pins react 19.2.4, mobile 19.2.3, so root `react` is 19.2.4 (used by hoisted `react-native`) and `apps/mobile/node_modules/react` is 19.2.3 (used by app code).
 - Fix: `apps/mobile/metro.config.js` `resolveRequest` forces `react` and `react/*` to resolve from `apps/mobile`. `apps/mobile` has no `react-dom`, so only `react` is pinned. No version or lockfile changes.
 - Retest on the Mac: `cd apps/mobile && npx expo start -c` (clears the Metro cache).
+
+## 2026-12-20 — Single React version across web and mobile
+
+- Bug persisted after the Metro pin: `Cannot read properties of null (reading 'useEffect')` (second React copy still loaded outside Metro's resolver, e.g. web/SSR path).
+- Fix: Expo SDK 57 `bundledNativeModules.json` requires react/react-dom 19.2.3 (RN 0.86.2 matches). Added `overrides` (react, react-dom = 19.2.3) to `pnpm-workspace.yaml` (pnpm 10 location), set `apps/web` to react/react-dom 19.2.3 (Next 16.2.4 peer is `^19.0.0`), regenerated `pnpm-lock.yaml` (v9.0; one `react@19.2.3`, one `react-dom@19.2.3`).
+- Kept the Metro `resolveRequest` pin as belt-and-braces; comment updated.
+- Mac: `rm -rf node_modules apps/*/node_modules packages/*/node_modules && npx pnpm@10.30.3 install`, then `cd apps/mobile && npx expo start -c`.
+- Merging the presale branch: keep the overrides and web 19.2.3.
