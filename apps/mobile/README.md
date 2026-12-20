@@ -43,3 +43,17 @@ Backend selection: the API URL comes from `apps/mobile/.env.local` (`EXPO_PUBLIC
 Expo inlines `EXPO_PUBLIC_*` at bundle time, so always restart with a cleared cache after changing env: `pnpm --filter @fitness-me/mobile start -c`. In development the resolved API URL is logged once at startup (`[env] API URL: ...`).
 
 Web (`pnpm --filter @fitness-me/mobile web`) is a dev convenience only, not a target; it stores tokens in `localStorage`.
+
+## Testing
+
+Flow tests render the real `src/app` tree (real `_layout.tsx` guards, auth context, tab bar, account sheet) with `expo-router/testing-library` on `jest-expo/ios` and `jest-expo/android`. Native modules (SecureStore, fonts, splash screen, status bar, system UI, safe-area, reanimated/worklets) are mocked in `src/test/setup.ts`; `global.fetch` is replaced per test by `mockApi` in `src/test/helpers.tsx`, which answers `/auth/login`, `/auth/register`, `/auth/me`, `/auth/refresh` and `/auth/logout`. No device, simulator or backend is needed.
+
+```bash
+pnpm --filter @fitness-me/mobile test                # all flows, iOS + Android projects
+pnpm --filter @fitness-me/mobile test -- -t "login"  # filter by test name
+pnpm --filter @fitness-me/mobile test:watch
+```
+
+Flows covered (`src/__tests__/flows.test.tsx`): cold start (no tokens, stored token, offline `/auth/me`, 500), login (validation, wrong credentials, success, double-submit guard, links), register (optional name, validation, 409, success payload, links), signed-in shell (5 tabs + Account, each tab, account sheet, RU labels, theme toggle, logout), unauthorized (refresh 401 and refresh success) and `/dev/kit`.
+
+Run the tests after every change to routes, auth, the API client or shared schemas. `babel.config.js` exists only so the platform Jest projects can transform Flow sources in `node_modules`; it is the same preset Metro uses by default.
