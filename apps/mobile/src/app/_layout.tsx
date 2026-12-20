@@ -18,7 +18,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {
 });
 
 // Route guards replace the web layout redirects
-// (apps/web/src/app/(app)/layout.tsx:56-64). `SafeAreaProvider` comes from
+// (apps/web/src/app/(app)/layout.tsx:51-60). `SafeAreaProvider` comes from
 // ExpoRoot, so none is added here.
 function ShellRoot({ fontsDone }: { fontsDone: boolean }) {
   const { colors, theme } = useTheme();

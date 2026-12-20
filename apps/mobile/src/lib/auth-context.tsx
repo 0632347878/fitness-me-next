@@ -1,6 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { AuthTokens, AuthUser, LoginInput, RegisterInput } from "@fitness-me/shared/auth";
+import { queryClient } from "./query-client";
 import { api, clearTokens, saveTokens, setUnauthorizedHandler } from "./api-client";
 
 type AuthContextValue = {
@@ -30,11 +31,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .then((accessToken) => accessToken || SecureStore.getItemAsync("refreshToken"))
       .then((token) => {
         setHasToken(Boolean(token));
-        return token ? api<AuthUser>("/auth/me") : null;
+        setReady(true);
+        // Background: the splash does not wait for the network. An
+        // unrefreshable 401 flips `hasToken` via the unauthorized handler.
+        if (token) api<AuthUser>("/auth/me").then(setUser).catch(() => setUser(null));
       })
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setReady(true));
+      .catch(() => setReady(true));
   }, []);
 
   async function accept(tokens: AuthTokens) {
@@ -50,10 +52,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     login: async (input) => accept(await api<AuthTokens>("/auth/login", { method: "POST", body: JSON.stringify(input) })),
     register: async ({ confirmPassword: _, ...input }) => accept(await api<AuthTokens>("/auth/register", { method: "POST", body: JSON.stringify(input) })),
     logout: async () => {
-      await api<void>("/auth/logout", { method: "POST" }).catch(() => undefined);
+      queryClient.clear();
+      // Capture the token first: the server logout runs in the background
+      // after the local session is gone.
+      const token = await SecureStore.getItemAsync("accessToken");
       await clearTokens();
       setHasToken(false);
       setUser(null);
+      void api<void>("/auth/logout", {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      }).catch(() => undefined);
     },
   }), [user, hasToken, ready]);
 

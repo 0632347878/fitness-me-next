@@ -14,7 +14,7 @@ export function ScreenLayout({
   header,
   right,
   onRefresh,
-  gap = 14,
+  gap = 16,
   children,
 }: {
   title?: string;
@@ -72,6 +72,6 @@ export function ScreenLayout({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  // Page content padding 16/20 (web dashboard: app/(app)/dashboard/page.module.css:85).
-  content: { paddingVertical: 16, paddingHorizontal: 20, flexGrow: 1 },
+  // Page content padding 16/20/20, gap 16 (web dashboard: app/(app)/dashboard/page.module.css:85,88).
+  content: { paddingTop: 16, paddingBottom: 20, paddingHorizontal: 20, flexGrow: 1 },
 });

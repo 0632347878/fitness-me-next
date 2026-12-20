@@ -19,7 +19,6 @@ import Svg, { Line, Path, Polyline } from "react-native-svg";
 import { FmText } from "../fm";
 import { useAuth } from "../../lib/auth-context";
 import { useLang, useT } from "../../lib/lang-context";
-import { queryClient } from "../../lib/query-client";
 import { useSettings } from "../../lib/settings-context";
 import { fmConstants, letterSpacing, useTheme } from "../../theme";
 import { SegmentedControl } from "./SegmentedControl";
@@ -85,6 +84,8 @@ export function AccountSheet() {
         duration: 220,
         easing: Easing.bezier(0.22, 1, 0.36, 1),
       });
+    } else {
+      progress.value = 0;
     }
   }, [isOpen, progress]);
 
@@ -96,7 +97,6 @@ export function AccountSheet() {
   async function handleLogout() {
     close();
     await logout();
-    queryClient.clear();
   }
 
   return (

@@ -21,7 +21,7 @@ type Tab = {
 };
 
 // Port of the web tab bar: apps/web/src/app/(app)/layout.tsx:38-44,68-123,
-// styles layout.module.css:19-72 (bar 64px high + bottom safe-area inset).
+// styles layout.module.css:15-66 (bar 64px high + bottom safe-area inset).
 export function TabBar({ navigation, state }: BottomTabBarProps) {
   const { colors } = useTheme();
   const { lang } = useLang();
@@ -110,7 +110,7 @@ export function TabBar({ navigation, state }: BottomTabBarProps) {
   );
 }
 
-// .tabLabel layout.module.css:67-72
+// .tabLabel layout.module.css:61-66
 function TabLabel({ color, children }: { color: string; children: string }) {
   return (
     <FmText
@@ -129,13 +129,13 @@ function TabLabel({ color, children }: { color: string; children: string }) {
 }
 
 const styles = StyleSheet.create({
-  // .tabBar layout.module.css:19-32
+  // .tabBar layout.module.css:15-29
   bar: {
     flexDirection: "row",
     alignItems: "stretch",
     borderTopWidth: 1,
   },
-  // .tab layout.module.css:34-46
+  // .tab layout.module.css:31-45
   tab: {
     flex: 1,
     flexDirection: "column",
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 3,
   },
-  // .tabIndicator layout.module.css:52-61
+  // .tabIndicator layout.module.css:50-59
   indicator: {
     position: "absolute",
     top: 0,
