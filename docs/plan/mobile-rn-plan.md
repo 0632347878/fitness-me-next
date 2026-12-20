@@ -64,7 +64,7 @@ Note for 5.4: `FmExercisePicker` (+ `MuscleChip`, bucket helpers, `lib/translite
 
 | # | Mobile route | Web reference |
 |---|---|---|
-| 5.1 | `(auth)/login`, `(auth)/register` | `app/(auth)/login`, `register`, `features/auth` |
+| 5.1 [x] | `(auth)/login`, `(auth)/register` | `app/(auth)/login`, `register`, `features/auth` |
 | 5.2 | `onboarding` | `app/onboarding`, `features/onboarding` |
 | 5.3 | dashboard | `app/(app)/dashboard`, `features/dashboard` |
 | 5.4 | workouts list | `app/(app)/workouts`, `WorkoutHistoryCard`, `ActiveWorkoutWidget`, `FmExercisePicker` |
@@ -74,6 +74,8 @@ Note for 5.4: `FmExercisePicker` (+ `MuscleChip`, bucket helpers, `lib/translite
 | 5.8 | metrics | `app/(app)/metrics`, `features/metrics` |
 | 5.9 | settings + EN/RU | `features/settings`, `lib/lang-context.tsx` |
 | 5.10 | AI coach (paid) | `features/ai-coach` — last |
+
+Note for 5.1 (code done, device check pending): RHF + zod forms ported 1:1 from `features/auth` (`useLogin`/`useRegister` wrap `useAuth()`; route guard redirects). After register the guard lands on the dashboard until 5.2 adds onboarding (TODO in `useRegister`). Possible web bug, ported as is: empty optional name fails `min(2)` in `registerSchema`. Android back on register step 2 leaves the screen (as web history does).
 
 Page brief: route, web reference files, API functions, states to cover.
 Done when: structure, copy and states match the referenced web components; all states work against the backend; typecheck + lint; checked on a real phone in a dev build.

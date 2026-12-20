@@ -140,3 +140,13 @@
 - Kept the Metro `resolveRequest` pin as belt-and-braces; comment updated.
 - Mac: `rm -rf node_modules apps/*/node_modules packages/*/node_modules && npx pnpm@10.30.3 install`, then `cd apps/mobile && npx expo start -c`.
 - Merging the presale branch: keep the overrides and web 19.2.3.
+
+## 2026-12-20 — Mobile slice 5.1: login and register (code done, awaiting device check and review)
+
+- Delivered: `LoginForm`, `RegisterForm` (2 steps, `PasswordStrength`, `StepDots`) ported 1:1 from `apps/web/src/features/auth` (copy, CSS values cited in comments); RHF + `zodResolver(loginSchema | registerSchema)` from `@fitness-me/shared/auth`; `useLogin`/`useRegister` (`useMutation` over `useAuth()`, no router push, guard redirects); `authError.apiErrorMessage`; `ApiError` (`status`, `serverMessage`) in `api-client.ts` (message unchanged); `fmConstants.strengthStrong`; `FInput` gained `ref`, `returnKeyType`, `onSubmitEditing`, `submitBehavior`, `textContentType`, `autoCapitalize`, polite live region on the error text; `(auth)/_layout` wraps the ScrollView in `KeyboardAvoidingView` (iOS padding) with `keyboardDismissMode="on-drag"`; routes render the forms.
+- Autofill/keyboard: email `email`/`username`, password `current-password`/`password`, register name `name`/words caps, new password `new-password`/`newPassword`; return keys chain name → email → continue, password → confirm → submit; login email → password → submit.
+- Possible web bug (ported as is, verify on web): empty optional name (`""`) fails `min(2)` in `registerSchema`, so step 1 cannot be passed with the name left blank.
+- Not ported: 0.3s colour/width transitions on strength bars, check dots and step dots.
+- After register the guard lands on the dashboard until 5.2 (`TODO(5.2)` in `useRegister`).
+- Checks: tsc mobile + shared pass; eslint not runnable here (unrs-resolver native binding is darwin-only), manual hooks check clean; colour-literal grep clean; `apps/web` untouched; copy-string script against the web files found no differences.
+- Pending: device check (iOS/Android), architect parity review; if register errors do not update under the React Compiler, add `"use no memo"` to `RegisterForm`.
