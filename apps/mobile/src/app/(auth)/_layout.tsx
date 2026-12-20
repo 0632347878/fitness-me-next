@@ -1,6 +1,12 @@
 import { Slot } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ScrollView, StyleSheet, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { palettes } from "../../theme";
@@ -14,25 +20,33 @@ export default function AuthLayout() {
   return (
     <View style={styles.page}>
       <StatusBar style="light" />
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[
-          styles.formPanel,
-          {
-            paddingTop: 36 + insets.top,
-            paddingBottom: 28 + insets.bottom,
-            paddingLeft: 24 + insets.left,
-            paddingRight: 24 + insets.right,
-          },
-        ]}
+      {/* Keeps focused inputs above the keyboard (no web equivalent). */}
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <Slot />
-      </ScrollView>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          contentContainerStyle={[
+            styles.formPanel,
+            {
+              paddingTop: 36 + insets.top,
+              paddingBottom: 28 + insets.bottom,
+              paddingLeft: 24 + insets.left,
+              paddingRight: 24 + insets.right,
+            },
+          ]}
+        >
+          <Slot />
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: palettes.dark.bg },
+  flex: { flex: 1 },
   formPanel: { flexGrow: 1 },
 });
