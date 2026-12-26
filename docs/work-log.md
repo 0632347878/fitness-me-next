@@ -1,5 +1,11 @@
 # Repwise frontend work log
 
+## 2026-12-26 — Fix: presale landing CSS resets override class spacing
+
+- `PresaleLanding.module.css`: the margin/padding reset is now `.page :where(h1, h2, h3, p, ul)` (single-class specificity), so the class rules declared after it apply. It was zeroing more than the two reported: `.heroFounding`, `.sectionTitle`, `.sectionLead`, `.featuresGrid`, `.pricingNote`, `.refundTitle`, `.builderTitle`, `.faqAnswer`, `.waitlistDone`, `.waitlistError`. `.page ul { list-style: none }` unchanged.
+- Checks: `tsc --noEmit` and `pnpm build` pass; `next start` + headless Chrome, `/presale` before/after at 1440px and 390px, computed spacing now matches the CSS; dark and light (after) look correct; `graphify update .` ran (no graph topology change).
+- Not checked in a browser: open FAQ answer padding visually, `.waitlistDone` / `.waitlistError` states. Architect approved; committed.
+
 ## 2026-12-26 — Review fixes after presale merge
 
 - Width: removed the `body` 640px clamp; new `.app-column` class on the app shell and auth layout. Presale pages are full width; onboarding was already capped at 480px; fixed elements were never bound to the body clamp.

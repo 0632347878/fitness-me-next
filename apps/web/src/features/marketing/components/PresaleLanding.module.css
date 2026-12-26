@@ -11,7 +11,8 @@
   padding-bottom: 84px; /* room for sticky CTA */
 }
 .page *, .page *::before, .page *::after { box-sizing: border-box; }
-.page h1, .page h2, .page h3, .page p, .page ul { margin: 0; padding: 0; }
+/* :where() keeps this at single-class specificity, so the class rules below can set spacing. */
+.page :where(h1, h2, h3, p, ul) { margin: 0; padding: 0; }
 .page ul { list-style: none; }
 
 .srOnly {
