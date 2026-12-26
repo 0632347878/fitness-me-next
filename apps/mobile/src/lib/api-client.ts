@@ -1,4 +1,5 @@
 import type { AuthTokens } from "@fitness-me/shared/auth";
+import type { HttpClient, HttpRequest, QueryParams } from "@fitness-me/shared/http";
 
 import { env } from "./env";
 import { deleteToken, getToken, setToken } from "./token-storage";
@@ -55,25 +56,35 @@ async function refreshAccessToken() {
   return tokens.accessToken;
 }
 
-export async function api<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
+function toQueryString(params: QueryParams = {}) {
+  const query = Object.entries(params)
+    .filter(([, value]) => value !== undefined && value !== null)
+    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`)
+    .join("&");
+  return query ? `?${query}` : "";
+}
+
+async function request<T>(options: HttpRequest, retry = true): Promise<T> {
+  const { method, path, params, body, headers } = options;
   const token = await getToken("accessToken");
-  const response = await fetch(`${API_URL}${path}`, {
-    ...init,
+  const response = await fetch(`${API_URL}${path}${toQueryString(params)}`, {
+    method,
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...init.headers,
+      ...headers,
     },
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
 
   const canRefresh = path === "/auth/me" || !path.startsWith("/auth/");
   if (response.status === 401 && canRefresh) {
     if (retry) {
       const currentToken = await getToken("accessToken");
-      if (currentToken && currentToken !== token) return api<T>(path, init, false);
+      if (currentToken && currentToken !== token) return request<T>(options, false);
 
       refreshPromise ??= refreshAccessToken().finally(() => { refreshPromise = null; });
-      if (await refreshPromise) return api<T>(path, init, false);
+      if (await refreshPromise) return request<T>(options, false);
     }
 
     if (token === await getToken("accessToken")) {
@@ -83,11 +94,16 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
   }
 
   if (!response.ok) {
-    const body = await response.json().catch(() => ({})) as { message?: string | string[] };
-    const message = Array.isArray(body.message) ? body.message.join(", ") : body.message;
+    const errorBody = await response.json().catch(() => ({})) as { message?: string | string[] };
+    const message = Array.isArray(errorBody.message)
+      ? errorBody.message.join(", ")
+      : errorBody.message;
     throw new ApiError(message ?? `Request failed (${response.status})`, response.status, message || undefined);
   }
 
-  if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  // 204 and empty bodies resolve to `null`.
+  const text = response.status === 204 ? "" : await response.text();
+  return (text ? JSON.parse(text) : null) as T;
 }
+
+export const http: HttpClient = { request };

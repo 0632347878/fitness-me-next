@@ -57,6 +57,7 @@ export function mockApi(routes: Record<string, Handler | MockResponse>) {
       ok: status >= 200 && status < 300,
       status,
       json: async () => result.body ?? {},
+      text: async () => JSON.stringify(result.body ?? {}),
     } as Response;
   });
   global.fetch = fetchMock as unknown as typeof fetch;

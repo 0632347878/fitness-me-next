@@ -7,7 +7,7 @@ Plan: `docs/plan/mobile-slice-4-api.md`.
 - [x] 4.1 Shared HTTP contract, API modules, query keys, contract test — architect approved (review + fix verification), committed
 - [ ] 4.2 Web: dashboard, workouts, exercises, metrics via shared
 - [ ] 4.3 Web: auth, programs, plans, users via shared
-- [ ] 4.4 Mobile: fetch adapter, auth via shared, delete `fitness-api.ts`
+- [x] 4.4 Mobile: fetch adapter, auth via shared, delete `fitness-api.ts` — architect approved (no findings), committed
 - [ ] 4.5 (optional) Web call sites use `queryKeys`
 
 4.1 delivered: `packages/shared/src/{http.ts,api/*,query-keys.ts}` and `./api`, `./http`, `./query-keys` exports; `src/api.ts` removed. Additive: no web/mobile call sites use it yet. `queryKeys` leaves out `["payments","status"]` (payments stays web-only).
@@ -17,7 +17,10 @@ Decisions (deviations from the plan's "copied exactly"):
 - Auth names are `auth.register/login/getMe/logout`; 4.3 will alias `registerApi/loginApi/getMeApi/logoutApi` in web.
 - The unused `apps/mobile/src/lib/fitness-api.ts` now takes the new type shapes (`DashboardStats.recentWorkouts: RecentWorkout[]`, wider `Exercise`) until it is deleted in 4.4.
 
-Next: 4.2 web adapter (4.4 depends only on 4.1).
+4.4 delivered: `apps/mobile/src/lib/api-client.ts` exports `http: HttpClient` (the old `api()` is now the internal `request`); new `lib/api.ts` (`createApi(http)`); `auth-context.tsx` uses `api.auth.*`; `lib/fitness-api.ts` deleted. 204 and empty bodies now resolve to `null` (was `undefined` for 204, a parse error for an empty 200). `mockApi` in `src/test/helpers.tsx` now provides `text()`. New `lib/__tests__/api-client.test.ts`.
+Checks: mobile `tsc` / jest 224/224 (68 flow + 132 contract + 24 adapter) / lint, shared `tsc` pass; `graphify update .` ran. No web or `packages/shared/src` changes. No device run.
+
+Next: architect review of 4.4; then 4.2 web adapter.
 
 ## 2026-12-26 — Fix: presale landing CSS resets override class spacing
 

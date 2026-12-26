@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { AuthTokens, AuthUser, LoginInput, RegisterInput } from "@fitness-me/shared/auth";
 import { queryClient } from "./query-client";
 import { getToken } from "./token-storage";
-import { api, clearTokens, saveTokens, setUnauthorizedHandler } from "./api-client";
+import { api } from "./api";
+import { clearTokens, saveTokens, setUnauthorizedHandler } from "./api-client";
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -34,7 +35,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setReady(true);
         // Background: the splash does not wait for the network. An
         // unrefreshable 401 flips `hasToken` via the unauthorized handler.
-        if (token) api<AuthUser>("/auth/me").then(setUser).catch(() => setUser(null));
+        if (token) api.auth.getMe().then(setUser).catch(() => setUser(null));
       })
       .catch(() => setReady(true));
   }, []);
@@ -49,8 +50,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     user,
     signedIn: hasToken,
     ready,
-    login: async (input) => accept(await api<AuthTokens>("/auth/login", { method: "POST", body: JSON.stringify(input) })),
-    register: async ({ confirmPassword: _, ...input }) => accept(await api<AuthTokens>("/auth/register", { method: "POST", body: JSON.stringify(input) })),
+    login: async (input) => accept(await api.auth.login(input)),
+    register: async ({ confirmPassword: _, ...input }) => accept(await api.auth.register(input)),
     logout: async () => {
       queryClient.clear();
       // Capture the token first: the server logout runs in the background
@@ -59,10 +60,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await clearTokens();
       setHasToken(false);
       setUser(null);
-      void api<void>("/auth/logout", {
-        method: "POST",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      }).catch(() => undefined);
+      void api.auth.logout({ accessToken: token ?? undefined }).catch(() => undefined);
     },
   }), [user, hasToken, ready]);
 
