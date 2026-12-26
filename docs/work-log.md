@@ -7,7 +7,8 @@
 - `payments.api.ts`: `hasToken()` uses `getAccessToken()` (PWA restored session); `classifyCheckoutError` treats 404 as `unavailable` so the CTA falls back to the waitlist when the API has no payments module (`8349500`).
 - Checks: web `tsc` + `next build` pass; mobile `tsc` pass, jest 68/68, `expo lint` clean. `node_modules` reinstalled for pnpm 10.30.3.
 - Pushed `main` (`8349500`); old branches pushed as backups.
-- Process gap: done by Primary without the AGENT_WORKFLOW large/risky flow (no architect plan/review, no Graphify). Fresh architect review of `4583a52` conflict resolution + `8349500` requested 2026-12-26 — pending.
+- Process gap: done by Primary without the AGENT_WORKFLOW large/risky flow (no architect plan/review, no Graphify). Fresh architect review of `4583a52` + `8349500` (2026-12-26): **approved**, no hunks lost (blob comparison across base/parents), `safe-next` round-trip verified. Findings (low): `globals.css` `body { max-width: 640px }` from PWA commit now clamps `/presale` (designed up to 1120px); 404 → "unavailable" can hide misrouting now that the API is deployed; `redirectToLogin()` drops `next` on auth pages; generic error flashes before 401 redirect; raw `sessionStorage` in `onboarding/page.tsx` and `ai-coach.api.ts`; AGENTS.md auth docs stale; Graphify index stale (Dec 18).
+- [ ] Review fixes — senior-implementation, then architect verification (in progress)
 - Remaining: landing copy OK + visual check 360/390/768/1280; `WAITLIST_WEBHOOK_URL` not set (signups only logged); delete `../fitness-me-next-presale` clone (uncommitted `pnpm-lock.yaml` only).
 
 ## 2026-12-19 — Presale: VAT note — branch `feat/presale-checkout`

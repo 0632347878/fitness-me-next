@@ -20,3 +20,17 @@ Use the provider's senior implementation subagent when delegation is available. 
 Read the knowledge index and relevant service pages before changing code. Before handoff, update affected pages with verified behavior and rollout status and save the current worklog status.
 
 Hand off only the delivered behavior, changed files, important decisions, validation results, assumptions, and remaining risks. If a problem recurs, include concise evidence and any proposed follow-up with a concrete diff, validation plan, and rollback plan for human approval. Do not self-modify skills, auto-commit, auto-sync, or require a new tracking system. For workflows requiring review, provide this compact handoff and the relevant diff to the architect role.
+
+## Local rules (Repwise: fitness-me-next, fitness-app-backend)
+
+Added 2026-12-26 at the user's request. A sync from the shared workflow core overwrites this section, so carry it over.
+
+- Work on `main` (trunk-based). Hide unfinished features behind feature flags and don't keep long-lived feature branches.
+- Pushing `fitness-app-backend` `main` deploys to production: backup, then `prisma migrate deploy`, then release on `api.repwise.online`. Agents never push it. Hand off to Primary, who gets the user's approval. Before that hand-off, run backend tests, lint and build. Then apply the migrations locally with `prisma migrate deploy` and confirm `prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code` reports no difference.
+- Merges that resolve conflicts, deploys, migrations and auth or session changes count as large or risky, even when Primary does them. They need a fresh architect review before they count as done.
+- Write the worklog after every slice, not at the end:
+  - web and mobile: `fitness-me-next/docs/work-log.md`, newest first;
+  - backend: `fitness-app-backend/worklog.md`, newest at the bottom.
+- Put every status change in the handoff (started, finished, blocked, merged, deployed). Primary then moves the card on the Obsidian board `Startup/fitness-app/Kanban.md` with the `repwise-progress-sync` skill.
+- After code changes, run `graphify update .` in the repo root. A reviewer flags a stale `graphify-out/graph.json` and stale `AGENTS.md` facts.
+- Never put Stripe or other secrets (`sk_`, `rk_`, `whsec_`) in code, logs or handoffs. They belong only in the untracked `.env`.
