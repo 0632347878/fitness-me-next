@@ -25,7 +25,7 @@ app/
     workouts/
     exercises/
     metrics/
-features/         ← feature-based: each owns components/ hooks/ <name>.api.ts (shared vs direct apiClient: root AGENTS.md "API calls")
+features/         ← feature-based: each owns components/ hooks/ <name>.api.ts (re-exports the shared API, except payments and ai-coach: root AGENTS.md "API calls")
   auth/
   workouts/
   exercises/

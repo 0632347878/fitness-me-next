@@ -83,7 +83,7 @@ features/workouts/
 └── index.ts      barrel re-export
 ```
 
-API access today: dashboard, workouts, exercises and metrics re-export `@fitness-me/shared/api`; auth, plans, programs and users still use `apiClient` until mobile slice 4.3; payments and ai-coach stay web-only.
+API access today: auth, dashboard, workouts, exercises, metrics, programs and plans re-export `@fitness-me/shared/api`, and `lang-context` uses `api.users`; payments and ai-coach stay web-only.
 
 This keeps related code co-located, makes deletion safe, and scales to a larger team.
 

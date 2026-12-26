@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { apiClient } from "@/lib/api-client";
+import { api } from "@/lib/api";
 import { translations } from "@/lib/i18n";
 import { getAccessToken } from "@/lib/auth-storage";
 
@@ -27,9 +27,9 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const token = getAccessToken();
     if (!token) return;
-    apiClient.get<{ lang?: string }>("/users/me")
-      .then((res) => {
-        const l = res.data.lang;
+    api.users.getMe()
+      .then((me) => {
+        const l = me.lang;
         if (l === "ru" || l === "en") setLangState(l);
       })
       .catch(() => {});
@@ -38,7 +38,7 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
   const setLang = useCallback(async (newLang: Lang) => {
     setLoading(true);
     try {
-      await apiClient.patch("/users/me", { lang: newLang });
+      await api.users.updateMe({ lang: newLang });
       setLangState(newLang);
     } finally {
       setLoading(false);

@@ -73,7 +73,7 @@ export type { BodyMetric } from "@fitness-me/shared/api";
 export const { getMetrics, logMetric } = api.metrics;
 ```
 
-Converted: dashboard, workouts, exercises, metrics. Auth, programs, plans, users (and `lang-context`) still call `apiClient` directly until mobile slice 4.3. Payments stays web-only on `apiClient`.
+Web uses the shared API for auth, dashboard, workouts, exercises, metrics, programs and plans, and `lib/lang-context.tsx` calls `api.users.*` directly (there is no users feature). Web-only: payments (`apiClient`), ai-coach (Next route) and the marketing waitlist; `/auth/refresh` stays inside `lib/api-client.ts`. Web logout only clears tokens and does not call `/auth/logout`.
 
 **Auth**: tokens are read and written through `lib/auth-storage.ts` (`sessionStorage` `accessToken`/`refreshToken`; installed PWAs also persist them to `localStorage` and restore the session). No NextAuth session is used for API calls – the custom axios interceptor handles it. `next-auth` is present but scoped to OAuth flows.
 
