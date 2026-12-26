@@ -375,6 +375,7 @@
     radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--fm-strength) 26%, transparent), transparent 60%),
     var(--fm-bg-card);
 }
+.waitlistPicked { flex-basis: 100%; font-size: 15px; font-weight: 600; color: var(--fm-text-primary); }
 .waitlistForm { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 460px; }
 .waitlistInput {
   min-height: 48px;

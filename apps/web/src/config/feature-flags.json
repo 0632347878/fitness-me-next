@@ -8,6 +8,10 @@
     "ai-coaching": {
       "enabled": false,
       "description": "Enable AI coaching features for personalized workout recommendations"
+    },
+    "presale-checkout": {
+      "enabled": false,
+      "description": "Presale buttons open Stripe Checkout. Keep off until Stripe is configured in production; while off they lead to the waitlist"
     }
   }
 }

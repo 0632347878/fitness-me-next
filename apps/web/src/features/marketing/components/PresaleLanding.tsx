@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import clsx from "clsx";
 import Link from "next/link";
 import { classifyCheckoutError, createCheckout, hasToken, type CheckoutErrorKind } from "@/features/payments";
+import { isFeatureEnabled } from "@/lib/feature-flags";
 import { withNext } from "@/lib/safe-next";
 import {
   BUILDER,
@@ -13,6 +14,7 @@ import {
   FOOTER,
   HERO,
   MARQUEE,
+  PRELAUNCH,
   PREVIEW,
   PRICING,
   REFUND,
@@ -23,6 +25,13 @@ import {
 } from "../content";
 import { useLandingMotion } from "./landing-motion";
 import s from "./PresaleLanding.module.css";
+
+const CHECKOUT_ENABLED = isFeatureEnabled("presale-checkout");
+
+// "What happens after I pay?" makes no sense while nobody can pay.
+const FAQ_ITEMS = CHECKOUT_ENABLED
+  ? FAQ
+  : FAQ.map((f) => (f.q === "What happens after I pay?" ? PRELAUNCH.faqAfterPay : f));
 
 /** Stagger index for reveal and entrance animations. */
 const at = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -150,7 +159,7 @@ function FeatureGlyph({ icon }: { icon: FeatureIcon }) {
 }
 
 // ─── Waitlist form ──────────────────────────────────────────────────────────
-function WaitlistForm() {
+function WaitlistForm({ plan }: { plan: Plan | null }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "done" | "error" | "limited">("idle");
 
@@ -163,7 +172,7 @@ function WaitlistForm() {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"}/waitlist`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, source: "repwise-presale" }),
+        body: JSON.stringify({ email, source: plan ? `repwise-presale-${plan}` : "repwise-presale" }),
         signal: AbortSignal.timeout(8000),
       });
       setState(res.ok ? "done" : res.status === 429 ? "limited" : "error");
@@ -176,7 +185,7 @@ function WaitlistForm() {
 
   if (state === "done") {
     return (
-      <p className={s.waitlistDone} role="status">
+      <p id="waitlist-done" tabIndex={-1} className={s.waitlistDone} role="status">
         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} />
         </svg>
@@ -187,6 +196,7 @@ function WaitlistForm() {
 
   return (
     <form onSubmit={submit} className={s.waitlistForm}>
+      {plan && <p className={s.waitlistPicked} role="status">{PRELAUNCH.picked[plan]}</p>}
       <label htmlFor="waitlist-email" className={s.srOnly}>
         {WAITLIST.label}
       </label>
@@ -222,6 +232,8 @@ export function PresaleLanding() {
   const [redirecting, setRedirecting] = useState(false);
   const [checkoutError, setCheckoutError] = useState<CheckoutErrorKind | null>(null);
   const [cancelled, setCancelled] = useState(false);
+  const [waitlistPlan, setWaitlistPlan] = useState<Plan | null>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
   const autoStarted = useRef(false);
   const pageRef = useRef<HTMLDivElement>(null);
   useLandingMotion(pageRef);
@@ -272,6 +284,11 @@ export function PresaleLanding() {
     }
   }, []);
 
+  // The message sits above the plan cards, which can be off screen when a button is clicked.
+  useEffect(() => {
+    if (checkoutError) errorRef.current?.scrollIntoView({ block: "center" });
+  }, [checkoutError]);
+
   // One-shot URL handling: `?checkout=cancel` notice and `?plan=` auto-start after
   // register/login. Both params are removed from the URL so a reload or the back
   // button cannot start checkout again.
@@ -287,7 +304,7 @@ export function PresaleLanding() {
     params.delete("checkout");
     const qs = params.toString();
     window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
-    if ((plan === "founding" || plan === "monthly") && hasToken()) {
+    if (CHECKOUT_ENABLED && (plan === "founding" || plan === "monthly") && hasToken()) {
       void startCheckout(plan);
     }
   }, [startCheckout]);
@@ -299,6 +316,10 @@ export function PresaleLanding() {
   // Account first (user decision): logged-out visitors register, then land back here
   // with ?plan= and checkout starts automatically.
   function goPlan(plan: Plan) {
+    if (!CHECKOUT_ENABLED) {
+      goWaitlist(plan);
+      return;
+    }
     if (busyPlan) return;
     if (!hasToken()) {
       const next = `/presale?plan=${plan}#pricing`;
@@ -306,6 +327,12 @@ export function PresaleLanding() {
       return;
     }
     void startCheckout(plan);
+  }
+
+  function goWaitlist(plan: Plan | null) {
+    setWaitlistPlan(plan);
+    scrollToId("waitlist");
+    (document.getElementById("waitlist-email") ?? document.getElementById("waitlist-done"))?.focus({ preventScroll: true });
   }
 
   function goFounding() {
@@ -344,21 +371,26 @@ export function PresaleLanding() {
         {/* Hero */}
         <section className={s.hero} aria-labelledby="hero-title">
           <div className={s.heroText}>
-            <span className={s.heroBadge}>{HERO.badge}</span>
+            <span className={s.heroBadge}>{CHECKOUT_ENABLED ? HERO.badge : PRELAUNCH.badge}</span>
             <HeroTitle />
             <p className={s.heroSubtitle}>{HERO.subtitle}</p>
             <p className={s.heroAudience}>{HERO.audience}</p>
             <p className={s.heroFounding}>{HERO.founding}</p>
             <div className={s.heroCtaRow}>
-              <button type="button" onClick={goFounding} disabled={busyPlan !== null} className={s.primaryCta}>
-                {HERO.primaryCta}
+              <button
+                type="button"
+                onClick={CHECKOUT_ENABLED ? goFounding : () => goWaitlist(null)}
+                disabled={busyPlan !== null}
+                className={s.primaryCta}
+              >
+                {CHECKOUT_ENABLED ? HERO.primaryCta : PRELAUNCH.primaryCta}
               </button>
-              <button type="button" onClick={() => scrollToId("waitlist")} className={s.secondaryCta}>
-                {HERO.secondaryCta}
+              <button type="button" onClick={() => scrollToId(CHECKOUT_ENABLED ? "waitlist" : "pricing")} className={s.secondaryCta}>
+                {CHECKOUT_ENABLED ? HERO.secondaryCta : PRELAUNCH.secondaryCta}
               </button>
             </div>
             <p className={s.heroNote}>
-              {HERO.accountNote} {REFUND.title}.
+              {CHECKOUT_ENABLED ? `${HERO.accountNote} ${REFUND.title}.` : PRELAUNCH.note}
             </p>
           </div>
           <ProductPreview />
@@ -401,7 +433,7 @@ export function PresaleLanding() {
             </div>
           )}
           {checkoutError && (
-            <div role="alert" className={clsx(s.notice, s.noticeError)}>
+            <div ref={errorRef} role="alert" className={clsx(s.notice, s.noticeError)}>
               {checkoutError === "already-owned" && (
                 <span>
                   {CHECKOUT.alreadyOwned}{" "}
@@ -443,12 +475,12 @@ export function PresaleLanding() {
                   aria-busy={busyPlan === p.id}
                   className={clsx(s.priceCta, p.highlight && s.priceCtaMain)}
                 >
-                  {busyPlan === p.id ? CHECKOUT.busy : p.cta}
+                  {busyPlan === p.id ? CHECKOUT.busy : CHECKOUT_ENABLED ? p.cta : PRELAUNCH.planCta}
                 </button>
               </article>
             ))}
           </div>
-          <p className={s.pricingNote}>{PRICING.note}</p>
+          <p className={s.pricingNote}>{CHECKOUT_ENABLED ? PRICING.note : PRELAUNCH.pricingNote}</p>
         </section>
 
         {/* Refund */}
@@ -466,7 +498,7 @@ export function PresaleLanding() {
         <section id="faq" className={s.section} aria-labelledby="faq-title">
           <h2 id="faq-title" className={s.sectionTitle} data-reveal>Questions</h2>
           <div className={s.faqList}>
-            {FAQ.map((f, i) => (
+            {FAQ_ITEMS.map((f, i) => (
               <details key={f.q} className={s.faqItem} data-reveal style={at(i)}>
                 <summary className={s.faqSummary}>{f.q}</summary>
                 <p className={s.faqAnswer}>{f.a}</p>
@@ -486,9 +518,9 @@ export function PresaleLanding() {
         {/* Waitlist */}
         <section id="waitlist" className={s.section} aria-labelledby="waitlist-title">
           <div className={s.waitlistWrap} data-reveal data-glow>
-          <h2 id="waitlist-title" className={s.sectionTitle} data-reveal>{WAITLIST.title}</h2>
+          <h2 id="waitlist-title" className={s.sectionTitle} data-reveal>{CHECKOUT_ENABLED ? WAITLIST.title : PRELAUNCH.waitlistTitle}</h2>
           <p className={s.sectionLead}>{WAITLIST.body}</p>
-          <WaitlistForm />
+          <WaitlistForm plan={waitlistPlan} />
           </div>
         </section>
       </main>
@@ -499,8 +531,8 @@ export function PresaleLanding() {
 
       {/* Sticky CTA, small screens only */}
       <div className={s.sticky} data-hidden={stickyHidden} aria-hidden={stickyHidden}>
-        <button type="button" onClick={goFounding} disabled={busyPlan !== null} className={s.stickyBtn} tabIndex={stickyHidden ? -1 : 0}>
-          Founding access · $49 once
+        <button type="button" onClick={CHECKOUT_ENABLED ? goFounding : () => goWaitlist(null)} disabled={busyPlan !== null} className={s.stickyBtn} tabIndex={stickyHidden ? -1 : 0}>
+          {CHECKOUT_ENABLED ? "Founding access · $49 once" : PRELAUNCH.primaryCta}
         </button>
       </div>
     </div>

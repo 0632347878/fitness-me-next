@@ -166,6 +166,22 @@ export const WAITLIST = {
   limited: "Too many tries — wait a minute and try again.",
 };
 
+/** Replaces the buying copy while the `presale-checkout` flag is off. */
+export const PRELAUNCH = {
+  badge: "Founding access opens soon · built solo, in the open",
+  primaryCta: "Join the waitlist",
+  secondaryCta: "See pricing",
+  note: "Checkout is not open yet. Leave your email to hear first.",
+  planCta: "Notify me when it opens",
+  pricingNote: "Checkout is not open yet, so nothing is charged. Leave your email and I will tell you when it opens. Prices include VAT where applicable.",
+  waitlistTitle: "Be first to know when it opens",
+  faqAfterPay: {
+    q: "When can I buy?",
+    a: "Checkout is not open yet. Join the waitlist and I will email you when it opens. Nothing is charged until you choose to buy.",
+  },
+  picked: { founding: "You picked: Founding member, $49 once.", monthly: "You picked: Monthly, $9 a month." },
+} as const;
+
 export const FOOTER = "© Repwise. Built solo, in the open.";
 
 export const CHECKOUT = {

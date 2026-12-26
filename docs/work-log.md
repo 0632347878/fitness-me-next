@@ -1,5 +1,11 @@
 # Repwise frontend work log
 
+## 2026-12-26 — Presale buttons lead to the waitlist while checkout is off
+
+- New flag `presale-checkout` (off): hero, plan and sticky buttons go to the waitlist form with the picked plan (`source` = `repwise-presale-<plan>`). No registration, no checkout request. Copy, FAQ and page title say checkout is not open yet. Flag on restores the old behaviour; checkout errors now scroll into view.
+- Review: fresh architect, approve with fixes; FAQ copy and the "picked" line after signup fixed.
+- Checks: `next build`; headless Chromium, desktop, phone and logged-in: every button focuses the email field with no payment or register request; after signup the confirmation is focused.
+
 ## 2026-12-26 — Waitlist form calls the API directly
 
 - The form posts to `${NEXT_PUBLIC_API_URL}/waitlist`; the `/api/waitlist` Next route is removed, so the API's per-visitor limit sees real IPs. A 429 shows "Too many tries — wait a minute and try again."
