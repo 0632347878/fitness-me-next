@@ -163,6 +163,7 @@ export const WAITLIST = {
   loading: "Joining…",
   done: "You're on the list — I'll email you the moment early access opens.",
   error: "Something went wrong — try again in a moment.",
+  limited: "Too many tries — wait a minute and try again.",
 };
 
 export const FOOTER = "© Repwise. Built solo, in the open.";

@@ -1,5 +1,11 @@
 # Repwise frontend work log
 
+## 2026-12-26 — Waitlist form calls the API directly
+
+- The form posts to `${NEXT_PUBLIC_API_URL}/waitlist`; the `/api/waitlist` Next route is removed, so the API's per-visitor limit sees real IPs. A 429 shows "Too many tries — wait a minute and try again."
+- Checks: `next build`; headless Chromium at 5 widths + reduced motion; signup success and failure against the local API.
+- Pending: review, push after the backend (user's OK).
+
 ## 2026-12-26 — Presale landing: motion effects, real waitlist storage
 
 - Waitlist: `/api/waitlist` now stores the address through the backend (`POST /waitlist`, table `WaitlistEntry`) and returns 502 when it is not saved, so the form shows an error instead of a false "You're on the list". `WAITLIST_WEBHOOK_URL` is no longer used. **Release order: backend first**, otherwise the form always shows the error.
@@ -8,7 +14,7 @@
 - Checks: `tsc`, `next build`; headless Chromium at 1440/1280/768/390/360, dark + light, and reduced motion: no horizontal overflow, no unrevealed blocks, no page errors (only the local 404 for Vercel Analytics); form success and failure paths. Not checked: real devices, Safari, Firefox.
 - Review: fresh architect, approve with fixes. Fixed: FAQ transition now off under reduced motion; pointer leave cancels the pending tilt frame; unused `data-glow` removed. Rebuilt and rechecked by Primary.
 - Follow-up: pause control for the marquee and preview (WCAG 2.2.2).
-- Pending: commit, push (user's OK).
+- Released: `879b706`, live 20:51 EET. Live check on desktop + phone: no errors or overflow, CLS 0, LCP ~2 s. Not verified: a real signup saved on production.
 
 ## 2026-12-26 — Web deploy: shared API (slice 4.1–4.4)
 

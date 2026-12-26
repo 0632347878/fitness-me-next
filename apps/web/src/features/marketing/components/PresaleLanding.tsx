@@ -152,24 +152,27 @@ function FeatureGlyph({ icon }: { icon: FeatureIcon }) {
 // ─── Waitlist form ──────────────────────────────────────────────────────────
 function WaitlistForm() {
   const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [state, setState] = useState<"idle" | "loading" | "done" | "error" | "limited">("idle");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!email.includes("@")) return;
     setState("loading");
     try {
-      const res = await fetch("/api/waitlist", {
+      // Straight to the API, not through a Next route: its rate limit needs the visitor's IP.
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"}/waitlist`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, source: "repwise-presale" }),
+        signal: AbortSignal.timeout(8000),
       });
-      if (!res.ok) throw new Error("failed");
-      setState("done");
+      setState(res.ok ? "done" : res.status === 429 ? "limited" : "error");
     } catch {
       setState("error");
     }
   }
+
+  const failed = state === "error" || state === "limited";
 
   if (state === "done") {
     return (
@@ -197,15 +200,15 @@ function WaitlistForm() {
         onChange={(e) => setEmail(e.target.value)}
         placeholder="you@example.com"
         aria-invalid={state === "error"}
-        aria-describedby={state === "error" ? "waitlist-error" : undefined}
-        className={clsx(s.waitlistInput, state === "error" && s.error)}
+        aria-describedby={failed ? "waitlist-error" : undefined}
+        className={clsx(s.waitlistInput, failed && s.error)}
       />
       <button type="submit" disabled={state === "loading"} className={s.waitlistBtn}>
         {state === "loading" ? WAITLIST.loading : WAITLIST.submit}
       </button>
-      {state === "error" && (
+      {failed && (
         <p id="waitlist-error" role="alert" className={s.waitlistError}>
-          {WAITLIST.error}
+          {state === "limited" ? WAITLIST.limited : WAITLIST.error}
         </p>
       )}
     </form>
