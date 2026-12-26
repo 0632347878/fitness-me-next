@@ -12,6 +12,7 @@ Add project-specific instructions below this line. Keep confirmed requirements s
 
 ## Project rules
 
+- Every role (Primary, architect, senior) reads and follows `.claude/LOCAL_RULES.md`: deploys, reviews, worklogs, secrets and board moves. Primary names this file in every brief to a delegated role.
 - Project-specific rules, commands, architecture and Graphify paths live in `AGENTS.md` (and nested `apps/*/AGENTS.md`). Read them before any task; ignore its `.codex/` workflow paths and use `.claude/AGENT_WORKFLOW.md` instead.
 - Mobile app work follows `docs/plan/mobile-rn-plan.md`.
 
@@ -24,4 +25,4 @@ Add project-specific instructions below this line. Keep confirmed requirements s
   - confirmed findings → back to In progress, plus one `Fix: …` card per finding;
   - approved, or pushed/deployed with the user's OK → Done `@{date}` with the commit or deploy id;
   - waiting on the user or outside → Blocked `← reason`.
-- Use the `repwise-progress-sync` skill for the full mapping, DevLog/Overview and `events.md`. The role skills' "Local rules" say which role moves which cards.
+- Use the `repwise-progress-sync` skill for the full mapping, DevLog/Overview and `events.md`. `.claude/LOCAL_RULES.md` says which role moves which cards.

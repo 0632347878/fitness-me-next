@@ -6,7 +6,9 @@ Use the smallest sufficient workflow:
 - **Medium:** meaningful behavior change contained to one repository. Delegate implementation to the senior role, then independent review to a fresh architect role. Return confirmed findings for fixes and verification.
 - **Large or risky:** API/schema changes, authentication or authorization, migrations, deployment, cross-repository work, critical-path performance, or broad refactoring. Delegate a read-only plan to the architect role, implementation to the senior role, and final review to a fresh architect role; verify fixes.
 
-For all implementation tasks, validate the implementation against acceptance criteria and run the relevant checks before final independent architect review. After confirmed findings, implement fixes and repeat validation before the architect verifies them. The architect review is the final gate before handoff.
+For all implementation tasks, validate the implementation against acceptance criteria and run the relevant checks before final independent architect review. After confirmed findings, implement fixes and repeat validation before the architect verifies them. The architect review is the final gate on the code.
+
+Before reporting any code, deployment, infrastructure, access, or configuration work as done, the primary agent runs the `critic` skill on the delivered result and its live state. The critic does not replace the architect review: the architect looks for defects in the diff, while the critic checks that the user's request was met, claims are proven, and the report is honest. On a rejection, fix the findings that are in scope and run the critic again. If a blocker needs the user or an outside party, report the work as not done and name the blocker.
 
 Pass compact briefs containing the goal, confirmed requirements, acceptance criteria, affected areas, and relevant diff or validation results. Do not forward the full conversation or unrelated repository content when a summary is sufficient.
 
@@ -17,6 +19,8 @@ The primary agent owns scope selection, user communication, and final accountabi
 For a repeated problem, include the evidence in the handoff. Improvement proposals must show a concrete diff, validation plan, and rollback plan, then obtain human approval before implementation and review. Sync to connected projects is an explicit human-directed step after that review. Do not let skills self-modify, auto-commit, or auto-sync. Do not create a mandatory storage system for repeated problems.
 
 ## Graphify
+
+Follow the `ai-efficiency-optimisator` skill for the whole session.
 
 Graphify is the default for codebase navigation in every repository connected to this workflow. When the CLI and a usable graph are available, start codebase exploration with a focused Graphify query and pass this rule to delegated explorers. Verify relevant findings against source files.
 
