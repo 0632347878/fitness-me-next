@@ -28,7 +28,8 @@ export type CheckoutErrorKind = "already-owned" | "unavailable" | "generic";
 export function classifyCheckoutError(err: unknown): CheckoutErrorKind {
   if (axios.isAxiosError(err)) {
     if (err.response?.status === 409) return "already-owned";
-    if (err.response?.status === 503) return "unavailable";
+    // 404: backend without the payments module deployed yet — same as disabled.
+    if (err.response?.status === 503 || err.response?.status === 404) return "unavailable";
   }
   return "generic";
 }
