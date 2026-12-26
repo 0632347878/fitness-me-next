@@ -78,10 +78,11 @@ html, body {
   transition: background 0.2s, color 0.2s;
 }
 
-body {
+/* Phone-width column for the app shell and auth screens. Marketing pages stay full width. */
+.app-column {
+  width: 100%;
   max-width: 640px;
   margin-inline: auto;
-  width: 100%;
 }
 
 /* Prevent tap highlight on mobile */

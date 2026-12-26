@@ -50,11 +50,11 @@ pnpm lint           # workspace lint tasks
 | Directory | Purpose |
 |-----------|---------|
 | `app/(auth)/` | Public routes: `/login`, `/register` |
-| `app/(app)/` | Authenticated shell with client-side auth guard (`layout.tsx` → redirects to `/login` if no `sessionStorage.accessToken`) |
+| `app/(app)/` | Authenticated shell with client-side auth guard (`layout.tsx` → redirects to `/login` if `getAccessToken()` from `lib/auth-storage.ts` finds no token) |
 | `features/<name>/` | Feature slice: owns `<name>.api.ts`, `components/`, `hooks/`, `index.ts` |
 | `components/fm/` | **Primary** design-system primitives (`FmBtn`, `FmBadge`, `AppHeader`, `Icon.*`, `FmStyles`, `T.*` tokens) |
 | `components/ui/` | Legacy generic UI – prefer `fm/` for new screens |
-| `lib/api-client.ts` | Axios instance; auto-injects `Bearer` token from `sessionStorage.accessToken` |
+| `lib/api-client.ts` | Axios instance; auto-injects `Bearer` token from `getAccessToken()` (`lib/auth-storage.ts`) |
 | `lib/providers.tsx` | TanStack Query (`staleTime: 60_000, retry: 1`) + `LangProvider` |
 | `lib/lang-context.tsx` | EN/RU language toggle; persisted via `PATCH /users/me { lang }` |
 
@@ -70,7 +70,7 @@ export async function getWorkouts(): Promise<WorkoutSession[]> {
 }
 ```
 
-**Auth**: tokens stored in `sessionStorage` (`accessToken`, `refreshToken`). No NextAuth session is used for API calls – the custom axios interceptor handles it. `next-auth` is present but scoped to OAuth flows.
+**Auth**: tokens are read and written through `lib/auth-storage.ts` (`sessionStorage` `accessToken`/`refreshToken`; installed PWAs also persist them to `localStorage` and restore the session). No NextAuth session is used for API calls – the custom axios interceptor handles it. `next-auth` is present but scoped to OAuth flows.
 
 **Styling**: Tailwind 4 + inline style for design tokens (`T.*` from `components/fm/index.tsx`). Use `T.bg`, `T.accent`, `T.textPrimary`, etc. directly — do **not** invent new colour values.  
 Fonts: `Barlow Condensed` (headings, uppercase) via `--font-barlow-condensed`, `DM Sans` (body) via `--font-dm-sans`.

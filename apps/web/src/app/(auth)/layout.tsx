@@ -43,7 +43,7 @@ function BrandPanel() {
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`min-h-dvh md:grid md:grid-cols-2 ${s.page}`}>
+    <div className={`app-column min-h-dvh md:grid md:grid-cols-2 ${s.page}`}>
       <FmStyles />
       <BrandPanel />
 

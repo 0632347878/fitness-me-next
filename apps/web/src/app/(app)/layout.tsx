@@ -64,7 +64,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
   if (profileLoading || !onboardingOk) return <FmPageLoader />;
 
   return (
-    <div className={s.shell}>
+    <div className={clsx("app-column", s.shell)}>
       <FmStyles />
 
       <AccountPopup onLogout={handleLogout} />

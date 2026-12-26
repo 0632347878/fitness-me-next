@@ -209,6 +209,8 @@ export function PresaleLanding() {
     } catch (err) {
       setBusyPlan(null);
       setRedirecting(false);
+      // Expired session: the api-client clears the tokens and redirects to /login.
+      if (!hasToken()) return;
       setCheckoutError(classifyCheckoutError(err));
     }
   }, []);

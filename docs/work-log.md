@@ -1,5 +1,17 @@
 # Repwise frontend work log
 
+## 2026-12-26 — Review fixes after presale merge
+
+- Width: removed the `body` 640px clamp; new `.app-column` class on the app shell and auth layout. Presale pages are full width; onboarding was already capped at 480px; fixed elements were never bound to the body clamp.
+- Checkout errors: 503 → waitlist, 409 → already owned, 404 and everything else → generic. On a failed checkout the button always recovers; it returns quietly only when tokens are gone (api-client is redirecting to login). A request retried after refresh that 401s again shows the generic error (architect F1).
+- Expired session on `/login` or `/register`: tokens are cleared and the page stays, so `next` survives and nothing reloads.
+- `onboarding/page.tsx` and `ai-coach.api.ts` use `getAccessToken()`; no `sessionStorage` outside `lib/auth-storage.ts`. Auth docs in both `AGENTS.md` files and the `apps/web/AGENTS.md` providers line corrected; `.app-column` documented (F2).
+- Checks: `tsc --noEmit` and `pnpm build` pass; `next start` + headless Chrome at 1440px: `/presale` full width, `/login` 640px column, `/presale/success` centred; `graphify update .` ok. No web test setup.
+- Review: senior-implementation → architect (approve with fixes F1, F2) → senior → architect verification: **approved**, ready to ship.
+- Not verified in a browser: retried-401 and 401/503/404/409 responses, logged-in app shell and onboarding, mobile widths, light theme.
+- Follow-ups: landing CSS resets (`.page p` / `.page h2` override `.heroFounding` padding and `.sectionTitle` margin); keep the plan when the session expires mid-checkout; auth pages in the 640px column on desktop (product decision).
+- Push to `main` (deploys web) waits for the user's OK.
+
 ## 2026-12-26 — Trunk-based: `mobile-rebuild` + presale merged into `main`
 
 - Decision (user): work in `main`, hide unfinished work behind feature flags; feature branches retired.
@@ -8,7 +20,7 @@
 - Checks: web `tsc` + `next build` pass; mobile `tsc` pass, jest 68/68, `expo lint` clean. `node_modules` reinstalled for pnpm 10.30.3.
 - Pushed `main` (`8349500`); old branches pushed as backups.
 - Process gap: done by Primary without the AGENT_WORKFLOW large/risky flow (no architect plan/review, no Graphify). Fresh architect review of `4583a52` + `8349500` (2026-12-26): **approved**, no hunks lost (blob comparison across base/parents), `safe-next` round-trip verified. Findings (low): `globals.css` `body { max-width: 640px }` from PWA commit now clamps `/presale` (designed up to 1120px); 404 → "unavailable" can hide misrouting now that the API is deployed; `redirectToLogin()` drops `next` on auth pages; generic error flashes before 401 redirect; raw `sessionStorage` in `onboarding/page.tsx` and `ai-coach.api.ts`; AGENTS.md auth docs stale; Graphify index stale (Dec 18).
-- [ ] Review fixes — senior-implementation, then architect verification (in progress)
+- [x] Review fixes — see the entry above (approved 2026-12-26)
 - Remaining: landing copy OK + visual check 360/390/768/1280; `WAITLIST_WEBHOOK_URL` not set (signups only logged); delete `../fitness-me-next-presale` clone (uncommitted `pnpm-lock.yaml` only).
 
 ## 2026-12-19 — Presale: VAT note — branch `feat/presale-checkout`

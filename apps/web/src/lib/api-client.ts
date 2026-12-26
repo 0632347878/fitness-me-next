@@ -11,10 +11,8 @@ export const apiClient = axios.create({
 // user returns to it (e.g. purchase intent). The value is validated when read.
 function redirectToLogin() {
   const { pathname, search } = window.location;
-  if (pathname === "/login" || pathname === "/register") {
-    window.location.replace("/login");
-    return;
-  }
+  // Already on an auth page: stay, so its own `next` survives and nothing reloads.
+  if (pathname === "/login" || pathname === "/register") return;
   window.location.replace(withNext("/login", pathname + search));
 }
 

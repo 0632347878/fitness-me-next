@@ -36,8 +36,10 @@ components/
   ui/             ← legacy generic UI (Button Card Badge Input Feedback)
 lib/
   api-client.ts   ← Axios client, attaches Bearer token
-  providers.tsx   ← TanStack Query + NextAuth providers
+  providers.tsx   ← QueryClientProvider, ThemeProvider, LangProvider, React Query Devtools
 ```
+
+Routes outside `(app)` and `(auth)` are full width by default; use `.app-column` (`app/globals.css`) for the 640px phone column.
 
 ---
 
@@ -58,7 +60,7 @@ CSS vars: `--font-barlow-condensed` · `--font-dm-sans`
 
 ## Auth
 
-- Tokens stored in `sessionStorage` (`accessToken`, `refreshToken`)
+- Tokens go through `lib/auth-storage.ts`: `sessionStorage` (`accessToken`, `refreshToken`); installed PWAs also persist them to `localStorage` and restore the session
 - Client-side guard in `(app)/layout.tsx` — redirects to `/login` if no token
 - `features/auth/auth.schemas.ts` — Zod schemas for login/register
 

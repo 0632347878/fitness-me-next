@@ -1,10 +1,12 @@
+import { getAccessToken } from "@/lib/auth-storage";
+
 export type CoachMessage = {
   role: "user" | "assistant";
   content: string;
 };
 
 export async function askCoach(messages: CoachMessage[], lang: "en" | "ru") {
-  const token = sessionStorage.getItem("accessToken");
+  const token = getAccessToken();
   const response = await fetch("/api/ai/coach", {
     method: "POST",
     headers: {
