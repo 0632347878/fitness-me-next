@@ -5,7 +5,7 @@
 Plan: `docs/plan/mobile-slice-4-api.md`.
 
 - [x] 4.1 Shared HTTP contract, API modules, query keys, contract test — architect approved (review + fix verification), committed
-- [ ] 4.2 Web: dashboard, workouts, exercises, metrics via shared
+- [x] 4.2 Web: dashboard, workouts, exercises, metrics via shared — architect approved the code, docs finding F1 fixed and checked; `next build` and browser smoke passed; committed
 - [ ] 4.3 Web: auth, programs, plans, users via shared
 - [x] 4.4 Mobile: fetch adapter, auth via shared, delete `fitness-api.ts` — architect approved (no findings), committed
 - [ ] 4.5 (optional) Web call sites use `queryKeys`
@@ -20,7 +20,12 @@ Decisions (deviations from the plan's "copied exactly"):
 4.4 delivered: `apps/mobile/src/lib/api-client.ts` exports `http: HttpClient` (the old `api()` is now the internal `request`); new `lib/api.ts` (`createApi(http)`); `auth-context.tsx` uses `api.auth.*`; `lib/fitness-api.ts` deleted. 204 and empty bodies now resolve to `null` (was `undefined` for 204, a parse error for an empty 200). `mockApi` in `src/test/helpers.tsx` now provides `text()`. New `lib/__tests__/api-client.test.ts`.
 Checks: mobile `tsc` / jest 224/224 (68 flow + 132 contract + 24 adapter) / lint, shared `tsc` pass; `graphify update .` ran. No web or `packages/shared/src` changes. No device run.
 
-Next: architect review of 4.4; then 4.2 web adapter.
+4.2 delivered: new `apps/web/src/lib/api.ts` (`createApi` over the axios `apiClient`; `api-client.ts` not edited); the dashboard, workouts, exercises and metrics `*.api.ts` are now re-exports with the same names and types; no call-site edits. Docs updated (`AGENTS.md`, web and mobile `AGENTS.md`, `docs/ARCHITECTURE.md`). Not committed. Review F1: `apps/web/AGENTS.md` and `docs/ARCHITECTURE.md` no longer say every feature uses the shared API; `lib/api.ts` types its argument as `HttpRequest` (web `tsc --noEmit` pass).
+
+4.2 verified by Primary (2026-12-26): `next build` (production Turbopack, with its TypeScript step) passes and resolves `@fitness-me/shared/api`; Turbopack dev compiled `/dashboard`, `/workouts`, `/exercises`, `/metrics`. Headless Chromium smoke against the local API, recording the requests the app sends: 12/12 (Bearer on `GET /dashboard/stats`, `/workouts`, `/workouts/active`, `/exercises?page=1&limit=20&lang=en`, `/exercises/filter-options`, `/metrics`; `POST /metrics` from the form stored; a broken access token gives one `POST /auth/refresh` and the retried request; no refresh token redirects to `/login?next=%2Fdashboard`; no page errors) and the workout flow 7/7 (freestyle `POST /workouts`, `POST /workouts/:id/sets` with the logged set, `PATCH …/notes`, `PATCH …/finish`; the backend shows the finished workout with its set and note). Hard loads of `/workouts/[id]` and `/metrics` log no server errors. Not covered: `/exercises/:id/alternatives` from the UI (covered by the architect's wire-parity run), a device, and a dev-server crash seen once while compiling `/metrics` (no error printed; not reproduced after a restart).
+Checks: web `tsc --noEmit`, shared `tsc`, mobile `tsc` / jest 224/224 pass; `graphify update .` ran. One-off parity run (HEAD modules vs new ones on the real `apiClient` with a recording adapter): 25 calls, same method, URL, body, headers and result. `next build` not run (dev server on :3100 serves the Stripe E2E).
+
+Next: `next build` (confirms Turbopack resolves `@fitness-me/shared/api`) and manual smoke vs local backend, then commit.
 
 ## 2026-12-26 — Fix: presale landing CSS resets override class spacing
 

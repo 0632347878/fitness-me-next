@@ -25,7 +25,7 @@ app/
     workouts/
     exercises/
     metrics/
-features/         ← feature-based: each owns components/ hooks/ api.ts index.ts
+features/         ← feature-based: each owns components/ hooks/ <name>.api.ts (shared vs direct apiClient: root AGENTS.md "API calls")
   auth/
   workouts/
   exercises/
@@ -36,6 +36,7 @@ components/
   ui/             ← legacy generic UI (Button Card Badge Input Feedback)
 lib/
   api-client.ts   ← Axios client, attaches Bearer token
+  api.ts          ← shared API functions (@fitness-me/shared/api) on apiClient
   providers.tsx   ← QueryClientProvider, ThemeProvider, LangProvider, React Query Devtools
 ```
 

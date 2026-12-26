@@ -23,7 +23,7 @@ Full architecture: `docs/ARCHITECTURE.md` · Roadmap: `docs/PLAN.md`
 fitness-me-next/
   apps/web/          ← Next.js 16 App Router (React 19, Tailwind 4)
   apps/mobile/       ← Expo 57 / React Native
-  packages/shared/   ← shared types and schemas
+  packages/shared/   ← shared types, schemas, HTTP contract, API functions and query keys
   docs/              ← architecture, design specs, roadmap
   src/index.ts       ← monorepo root stub (not the app entry)
 ```
@@ -42,7 +42,8 @@ pnpm typecheck      # workspace typecheck tasks
 pnpm lint           # workspace lint tasks
 
 # Focus a command with pnpm --filter web or pnpm --filter @fitness-me/mobile.
-# No frontend test script is configured yet; do not report tests as passing.
+# Mobile has jest tests: pnpm --filter @fitness-me/mobile test
+# Web has no test script; do not report web tests as passing.
 ```
 
 ## Frontend Structure (`apps/web/src/`)
@@ -55,20 +56,24 @@ pnpm lint           # workspace lint tasks
 | `components/fm/` | **Primary** design-system primitives (`FmBtn`, `FmBadge`, `AppHeader`, `Icon.*`, `FmStyles`, `T.*` tokens) |
 | `components/ui/` | Legacy generic UI – prefer `fm/` for new screens |
 | `lib/api-client.ts` | Axios instance; auto-injects `Bearer` token from `getAccessToken()` (`lib/auth-storage.ts`) |
+| `lib/api.ts` | Shared API functions bound to `apiClient` |
 | `lib/providers.tsx` | TanStack Query (`staleTime: 60_000, retry: 1`) + `LangProvider` |
 | `lib/lang-context.tsx` | EN/RU language toggle; persisted via `PATCH /users/me { lang }` |
 
 ## Key Conventions
 
-**API calls**: always go through `apiClient` from `lib/api-client.ts`. Types live in the feature's `*.api.ts` file alongside the fetch functions.
+**API calls**: endpoint functions and their types live in `packages/shared/src/api/<domain>.ts`, written against the `HttpClient` contract (`packages/shared/src/http.ts`). Web runs them through `lib/api.ts` (`api = createApi(http)` over the axios `apiClient`); the feature's `*.api.ts` re-exports them. Add or change an endpoint in shared, not in the app.
 
 ```ts
-// Pattern: typed axios call in feature api file
-export async function getWorkouts(): Promise<WorkoutSession[]> {
-  const res = await apiClient.get<WorkoutSession[]>("/workouts");
-  return res.data;
-}
+// Pattern: thin re-export in features/metrics/metrics.api.ts
+import { api } from "@/lib/api";
+
+export type { BodyMetric } from "@fitness-me/shared/api";
+
+export const { getMetrics, logMetric } = api.metrics;
 ```
+
+Converted: dashboard, workouts, exercises, metrics. Auth, programs, plans, users (and `lang-context`) still call `apiClient` directly until mobile slice 4.3. Payments stays web-only on `apiClient`.
 
 **Auth**: tokens are read and written through `lib/auth-storage.ts` (`sessionStorage` `accessToken`/`refreshToken`; installed PWAs also persist them to `localStorage` and restore the session). No NextAuth session is used for API calls – the custom axios interceptor handles it. `next-auth` is present but scoped to OAuth flows.
 

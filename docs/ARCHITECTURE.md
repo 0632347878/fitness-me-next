@@ -41,7 +41,7 @@ fitness-me-next/
 │   │       │       ├── metrics/
 │   │       │       ├── nutrition/
 │   │       │       └── settings/
-│   │       ├── features/           ← feature modules (components + hooks + api.ts)
+│   │       ├── features/           ← feature modules (components + hooks + <name>.api.ts; see "API calls" in AGENTS.md)
 │   │       │   ├── auth/
 │   │       │   ├── workouts/
 │   │       │   ├── exercises/
@@ -79,9 +79,11 @@ Instead of a flat `components/` / `hooks/` / `services/` split, each feature own
 features/workouts/
 ├── components/   WorkoutList  WorkoutCard  SetLogger  SetRow
 ├── hooks/        useWorkoutSessions  useCreateSet
-├── api.ts        typed wrappers around api-client
+├── workouts.api.ts  re-exports the shared API (lib/api.ts)
 └── index.ts      barrel re-export
 ```
+
+API access today: dashboard, workouts, exercises and metrics re-export `@fitness-me/shared/api`; auth, plans, programs and users still use `apiClient` until mobile slice 4.3; payments and ai-coach stay web-only.
 
 This keeps related code co-located, makes deletion safe, and scales to a larger team.
 

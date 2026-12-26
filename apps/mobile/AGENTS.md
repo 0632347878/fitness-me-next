@@ -23,6 +23,7 @@ Work follows `docs/plan/mobile-rn-plan.md` (repo root). Do one slice or one scre
 pnpm --filter @fitness-me/mobile start       # Expo dev server
 pnpm --filter @fitness-me/mobile typecheck   # tsc --noEmit
 pnpm --filter @fitness-me/mobile lint        # expo lint (ESLint flat config)
+pnpm --filter @fitness-me/mobile test        # jest
 ```
 
 Builds: EAS profiles in `eas.json` — `development` (dev client), `preview` (internal), `production` (stores), `android-apk` (internal APK).
