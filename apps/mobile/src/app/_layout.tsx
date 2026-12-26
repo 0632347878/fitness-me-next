@@ -4,10 +4,10 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { AuthProvider, useAuth } from "../lib/auth-context";
-import { useConsentGate, useOnboardingGate } from "../lib/gates";
+import { useOnboardingGate } from "../lib/gates";
 import { LangProvider } from "../lib/lang-context";
 import { queryClient } from "../lib/query-client";
 import { fontAssets, ThemeProvider, useTheme } from "../theme";
@@ -23,25 +23,32 @@ SplashScreen.preventAutoHideAsync().catch(() => {
 function ShellRoot({ fontsDone }: { fontsDone: boolean }) {
   const { colors, theme } = useTheme();
   const { signedIn, ready } = useAuth();
-  const consent = useConsentGate();
   const onboarding = useOnboardingGate();
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
   }, [colors.bg]);
 
+  // The splash stays until the first route can be decided. After that the navigator
+  // must stay mounted; `index` shows a loader while a new session is checked.
+  const [booted, setBooted] = useState(false);
+  const canBoot = fontsDone && ready && onboarding.ready;
+  if (canBoot && !booted) {
+    setBooted(true);
+  }
+
   useEffect(() => {
-    if (fontsDone && ready) {
+    if (booted) {
       SplashScreen.hide();
     }
-  }, [fontsDone, ready]);
+  }, [booted]);
 
-  if (!fontsDone || !ready) {
+  if (!booted) {
     return null;
   }
 
-  const appAllowed =
-    signedIn && consent.ok && onboarding.ok && consent.ready && onboarding.ready;
+  const appAllowed = signedIn && onboarding.ready && onboarding.ok;
+  const needsOnboarding = signedIn && onboarding.ready && !onboarding.ok;
 
   return (
     <>
@@ -56,6 +63,9 @@ function ShellRoot({ fontsDone }: { fontsDone: boolean }) {
         <Stack.Screen name="dev/kit" />
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+        <Stack.Protected guard={needsOnboarding}>
+          <Stack.Screen name="onboarding" />
         </Stack.Protected>
         <Stack.Protected guard={appAllowed}>
           <Stack.Screen name="(app)" />

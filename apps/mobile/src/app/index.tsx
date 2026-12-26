@@ -1,10 +1,13 @@
 import { Redirect } from "expo-router";
 
+import { FmPageLoader } from "../components/fm";
 import { useAuth } from "../lib/auth-context";
+import { useOnboardingGate } from "../lib/gates";
 
-// Entry route. Signed out always goes to /login (web: apps/web/src/app/page.tsx
-// equivalent); the (app) guards handle consent/onboarding.
 export default function Index() {
   const { signedIn } = useAuth();
-  return <Redirect href={signedIn ? "/dashboard" : "/login"} />;
+  const onboarding = useOnboardingGate();
+  if (!signedIn) return <Redirect href="/login" />;
+  if (!onboarding.ready) return <FmPageLoader />;
+  return <Redirect href={onboarding.ok ? "/dashboard" : "/onboarding"} />;
 }

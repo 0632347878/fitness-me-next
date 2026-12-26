@@ -32,7 +32,7 @@ export function TabBar({ navigation, state }: BottomTabBarProps) {
 
   const tabs: Tab[] = [
     { name: "dashboard", href: "/dashboard", label: t.nav.home, IconComp: Icon.Home },
-    { name: "workouts", href: "/workouts", label: t.nav.workouts, IconComp: Icon.Dumbbell },
+    { name: "workouts/index", href: "/workouts", label: t.nav.workouts, IconComp: Icon.Dumbbell },
     {
       name: "programs",
       href: "/programs",
@@ -112,16 +112,17 @@ export function TabBar({ navigation, state }: BottomTabBarProps) {
 
 // .tabLabel layout.module.css:61-66
 function TabLabel({ color, children }: { color: string; children: string }) {
+  const { lang } = useLang();
   return (
     <FmText
       font="display"
-      weight={700}
-      style={{
-        color,
-        fontSize: 10,
-        letterSpacing: letterSpacing(0.06, 10),
-        textTransform: "uppercase",
-      }}
+      weight={lang === "en" ? 700 : 600}
+      numberOfLines={1}
+      style={[
+        { color, fontSize: lang === "en" ? 10 : 9 },
+        // Russian labels are longer and not condensed: in capitals they overlap.
+        lang === "en" && { letterSpacing: letterSpacing(0.06, 10), textTransform: "uppercase" },
+      ]}
     >
       {children}
     </FmText>

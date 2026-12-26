@@ -64,6 +64,9 @@ describe("request body", () => {
     );
     expect(withBody.body).toBe("{}");
     expect(withoutBody).not.toHaveProperty("body");
+    // Fastify answers 400 to an empty body that is declared as JSON.
+    expect(withBody.headers).toHaveProperty("Content-Type", "application/json");
+    expect(withoutBody.headers).not.toHaveProperty("Content-Type");
   });
 });
 

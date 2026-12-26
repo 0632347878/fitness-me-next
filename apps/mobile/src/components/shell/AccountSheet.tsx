@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Line, Path, Polyline } from "react-native-svg";
 
 import { FmText } from "../fm";
+import { DangerZone } from "../../features/settings/components/DangerZone";
 import { useAuth } from "../../lib/auth-context";
 import { useLang, useT } from "../../lib/lang-context";
 import { useSettings } from "../../lib/settings-context";
@@ -62,8 +63,8 @@ function LogoutIcon({ color }: { color: string }) {
 }
 
 // Port of AccountPopup (AccountPopup.tsx:29-111, AccountPopup.module.css) as a
-// right-side sheet. Gaps vs web: no 2px backdrop blur; the "danger zone"
-// (reset history) arrives with its feature (TODO 5.x).
+// right-side sheet. Gaps vs web: no 2px backdrop blur and no plan badge (payments stay
+// web-only, docs/plan/mobile-slice-4-api.md).
 export function AccountSheet() {
   const { isOpen, close } = useSettings();
   const { logout } = useAuth();
@@ -182,6 +183,11 @@ export function AccountSheet() {
                 { value: "light", label: labels.themeLight, emoji: "☀️" },
               ]}
             />
+          </View>
+
+          <View style={styles.section}>
+            <SectionLabel>{labels.dangerZone}</SectionLabel>
+            <DangerZone />
           </View>
 
           {/* TODO: legal links (Terms, Privacy, Refund policy, contacts) once the

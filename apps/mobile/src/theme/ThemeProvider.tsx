@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -13,6 +14,8 @@ import {
   type FmThemeName,
 } from "@fitness-me/shared/tokens";
 
+import { getPref, setPref } from "../lib/prefs";
+
 type ThemeContextValue = {
   theme: FmThemeName;
   colors: FmPalette;
@@ -22,18 +25,29 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-// User-toggled theme, in memory only. Does not follow the OS colour scheme
+// User-toggled theme, saved on the device. Does not follow the OS colour scheme
 // (web default is dark: apps/web/src/lib/theme-context.tsx).
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<FmThemeName>(defaultTheme);
+  const [theme, setThemeState] = useState<FmThemeName>(defaultTheme);
+
+  useEffect(() => {
+    void getPref("theme").then((saved) => {
+      if (saved === "dark" || saved === "light") setThemeState(saved);
+    });
+  }, []);
+
+  const setTheme = useCallback((next: FmThemeName) => {
+    setThemeState(next);
+    void setPref("theme", next);
+  }, []);
 
   const toggle = useCallback(() => {
-    setTheme((current) => (current === "dark" ? "light" : "dark"));
-  }, []);
+    setTheme(theme === "dark" ? "light" : "dark");
+  }, [theme, setTheme]);
 
   const value = useMemo<ThemeContextValue>(
     () => ({ theme, colors: palettes[theme], toggle, setTheme }),
-    [theme, toggle],
+    [theme, toggle, setTheme],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

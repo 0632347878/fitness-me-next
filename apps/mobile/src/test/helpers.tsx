@@ -24,6 +24,22 @@ export const tokens = {
   user,
 };
 
+/** Profile of a user who finished onboarding. */
+export const profile = {
+  id: "p1",
+  userId: user.id,
+  experienceLevel: "INTERMEDIATE",
+  injuryFlags: [],
+  availableEquipment: ["DUMBBELL"],
+  sport: "ski",
+  programTemplate: { id: "t1", name: "Upper / Lower", shortName: "Upper/Lower" },
+};
+
+/** Handler for a request that never reaches the server. */
+export const offline = (): never => {
+  throw new TypeError("Network request failed");
+};
+
 export type MockResponse = { status?: number; body?: unknown };
 export type Handler = (request: {
   url: string;
@@ -35,9 +51,14 @@ export type Handler = (request: {
 export type Call = Parameters<Handler>[0];
 
 // Route table keyed by "METHOD /path" (path without the API origin).
-// Unmatched requests fail like an offline device would.
+// The profile answers as onboarded unless a test overrides it; every other unmatched
+// request fails like an offline device would.
 export function mockApi(routes: Record<string, Handler | MockResponse>) {
   const calls: Call[] = [];
+  const table: Record<string, Handler | MockResponse> = {
+    "GET /users/me/profile": { body: profile },
+    ...routes,
+  };
   const fetchMock = jest.fn(async (input: unknown, init?: RequestInit) => {
     const url = String(input);
     const pathname = url.replace(/^https?:\/\/[^/]+/, "");
@@ -49,7 +70,7 @@ export function mockApi(routes: Record<string, Handler | MockResponse>) {
       body: init?.body ? JSON.parse(String(init.body)) : undefined,
     };
     calls.push(call);
-    const route = routes[`${method} ${pathname}`];
+    const route = table[`${method} ${pathname}`];
     if (!route) throw new TypeError("Network request failed");
     const result = typeof route === "function" ? await route(call) : route;
     const status = result.status ?? 200;
@@ -78,6 +99,11 @@ export function storedTokens() {
 export function seedTokens() {
   secureStore.set("accessToken", tokens.accessToken);
   secureStore.set("refreshToken", tokens.refreshToken);
+}
+
+/** The device remembers a finished onboarding (see lib/gates.ts). */
+export function seedOnboarded() {
+  secureStore.set("onboarded", "1");
 }
 
 export function resetApp() {

@@ -38,6 +38,8 @@ export async function clearTokens() {
   await Promise.all([
     deleteToken("accessToken"),
     deleteToken("refreshToken"),
+    deleteToken("onboarded"),
+    deleteToken("langPending"),
   ]);
 }
 
@@ -70,7 +72,8 @@ async function request<T>(options: HttpRequest, retry = true): Promise<T> {
   const response = await fetch(`${API_URL}${path}${toQueryString(params)}`, {
     method,
     headers: {
-      "Content-Type": "application/json",
+      // Fastify rejects an empty body that is declared as JSON (400).
+      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...headers,
     },

@@ -59,3 +59,10 @@ jest.mock("react-native-worklets", () =>
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   require("react-native-worklets/lib/module/mock"),
 );
+
+// Reanimated's mock has no `useReducedMotion`, which ExerciseMedia uses. It is added to
+// the mock itself because expo-router's testing-library mocks the package again later.
+jest.mock("react-native-reanimated/mock", () => ({
+  ...jest.requireActual("react-native-reanimated/mock"),
+  useReducedMotion: () => false,
+}));

@@ -56,6 +56,7 @@ export function AppHeader({
               styles.avatarBtn,
               {
                 // fm.module.css:95 linear-gradient(135deg, accent, oklch(0.62 0.22 50))
+                backgroundColor: colors.accent,
                 experimental_backgroundImage: `linear-gradient(135deg, ${colors.accent} 0%, ${fmConstants.accentGradientEnd} 100%)`,
                 // fm.module.css:101
                 boxShadow: `0 0 0 2px ${colors.bg}, 0 0 0 3.5px ${colors.accentMid}`,

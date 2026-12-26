@@ -65,17 +65,19 @@ Note for 5.4: `FmExercisePicker` (+ `MuscleChip`, bucket helpers, `lib/translite
 | # | Mobile route | Web reference |
 |---|---|---|
 | 5.1 [ ] | `(auth)/login`, `(auth)/register` | `app/(auth)/login`, `register`, `features/auth` |
-| 5.2 | `onboarding` | `app/onboarding`, `features/onboarding` |
-| 5.3 | dashboard | `app/(app)/dashboard`, `features/dashboard` |
-| 5.4 | workouts list | `app/(app)/workouts`, `WorkoutHistoryCard`, `ActiveWorkoutWidget`, `FmExercisePicker` |
-| 5.5 | `workouts/[id]` set logger | `SetLogger`, `ExerciseGroupBlock`, `NoteModal`, `AlternativeDrawer` |
-| 5.6 | exercises | `app/(app)/exercises`, `features/exercises` |
-| 5.7 | programs | `app/(app)/programs`, `features/programs`, `features/plans` |
-| 5.8 | metrics | `app/(app)/metrics`, `features/metrics` |
-| 5.9 | settings + EN/RU | `features/settings`, `lib/lang-context.tsx` |
+| 5.2 [ ] | `onboarding` | `app/onboarding`, `features/onboarding` |
+| 5.3 [ ] | dashboard | `app/(app)/dashboard`, `features/dashboard` |
+| 5.4 [ ] | workouts list | `app/(app)/workouts`, `WorkoutHistoryCard`, `ActiveWorkoutWidget`, `FmExercisePicker` |
+| 5.5 [ ] | `workouts/[id]` set logger | `SetLogger`, `ExerciseGroupBlock`, `NoteModal`, `AlternativeDrawer` |
+| 5.6 [ ] | exercises | `app/(app)/exercises`, `features/exercises` |
+| 5.7 [ ] | programs | `app/(app)/programs`, `features/programs`, `features/plans` |
+| 5.8 [ ] | metrics | `app/(app)/metrics`, `features/metrics` |
+| 5.9 [ ] | settings + EN/RU | `features/settings`, `lib/lang-context.tsx` |
 | 5.10 | AI coach (paid) | `features/ai-coach` — last |
 
 Note for 5.1 (code done, device check pending): RHF + zod forms ported 1:1 from `features/auth` (`useLogin`/`useRegister` wrap `useAuth()`; route guard redirects). After register the guard lands on the dashboard until 5.2 adds onboarding (TODO in `useRegister`). Empty optional name bug fixed in `registerSchema` (empty or blank name = not provided; also fixes web). Android back on register step 2 leaves the screen (as web history does).
+
+Note for 5.2–5.9 (code done 2026-12-26, device check pending): differences from web are commented in the code. The main ones: only `workouts/[id]` has a set logger, the picker loads the whole catalogue, the weekly chart is counted from the workouts, Finish saves typed sets, Russian text uses the system font (our fonts have no Cyrillic).
 
 Page brief: route, web reference files, API functions, states to cover.
 Done when: structure, copy and states match the referenced web components; all states work against the backend; typecheck + lint; checked on a real phone in a dev build.

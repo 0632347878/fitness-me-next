@@ -25,6 +25,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
+      queryClient.clear();
       setHasToken(false);
       setUser(null);
     });
@@ -42,6 +43,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function accept(tokens: AuthTokens) {
     await saveTokens(tokens);
+    // A screen still mounted during sign-out can refill the cache with the previous
+    // account's data, so it is emptied again before the next one gets in.
+    queryClient.clear();
     setHasToken(true);
     setUser(tokens.user);
   }

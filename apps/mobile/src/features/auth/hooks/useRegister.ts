@@ -10,7 +10,6 @@ export function useRegister() {
 
   return useMutation<void, Error, RegisterInput>({
     mutationFn: register,
-    // TODO(5.2): onboarding (web useRegister.ts:22-23). Until then the route guard
-    // lands a new account on the dashboard.
+    // The route guard sends a new account to onboarding (web useRegister.ts:22-23).
   });
 }

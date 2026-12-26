@@ -16,10 +16,12 @@ export default function AppLayout() {
           headerShown: false,
           sceneStyle: { backgroundColor: colors.bg },
         }}
+        backBehavior="history"
         tabBar={(props) => <TabBar {...props} />}
       >
         <Tabs.Screen name="dashboard" />
-        <Tabs.Screen name="workouts" />
+        <Tabs.Screen name="workouts/index" />
+        <Tabs.Screen name="workouts/[id]" />
         <Tabs.Screen name="programs" />
         <Tabs.Screen name="exercises" />
         <Tabs.Screen name="metrics" />

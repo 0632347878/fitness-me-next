@@ -7,7 +7,7 @@ import {
 } from "react";
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
-import { fmConstants, letterSpacing, useTheme } from "../../theme";
+import { palettes, fmConstants, letterSpacing, useTheme } from "../../theme";
 import { FmColorContext } from "./colorContext";
 import { FmSpinner } from "./FmSpinner";
 import { FmText } from "./FmText";
@@ -78,7 +78,8 @@ export function FmBtn({
       borderWidth: 1.5,
       borderColor: colors.border,
     },
-    danger: { backgroundColor: colors.danger, color: colors.textPrimary },
+    // White on red in both themes (web turns dark in the light one).
+    danger: { backgroundColor: colors.danger, color: palettes.dark.textPrimary },
     muted: { backgroundColor: colors.bgInput, color: colors.textPrimary },
   };
   const { color, ...surface } = variantStyle[variant];

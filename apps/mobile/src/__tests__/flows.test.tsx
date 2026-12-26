@@ -7,8 +7,10 @@ import {
 
 import {
   mockApi,
+  offline,
   renderApp,
   resetApp,
+  seedOnboarded,
   seedTokens,
   storedTokens,
   tokens,
@@ -74,7 +76,8 @@ describe("cold start", () => {
 
   it("with a stored token stays on the dashboard when /auth/me fails (offline)", async () => {
     seedTokens();
-    const api = mockApi({}); // every request rejects like a dead network
+    seedOnboarded();
+    const api = mockApi({ "GET /users/me/profile": offline }); // a dead network
     renderApp();
     await expectDashboard();
     await waitFor(() => expect(api.count("GET /auth/me")).toBe(1));
@@ -333,19 +336,21 @@ describe("signed-in shell", () => {
   });
 
   it.each([
-    ["Workouts", "/workouts"],
-    ["Programs", "/programs"],
-    ["Exercises", "/exercises"],
-    ["Metrics", "/metrics"],
-    ["Home", "/dashboard"],
-  ])("tab %s opens %s and renders its title", async (name, path) => {
+    ["Workouts", "/workouts", "Workouts", 2],
+    ["Programs", "/programs", "Training Programs", 1],
+    ["Exercises", "/exercises", "Exercises", 2],
+    ["Metrics", "/metrics", "Body metrics", 1],
+    ["Home", "/dashboard", "Hey, Denys 👋", 1],
+  ])("tab %s opens %s and renders its title", async (name, path, title, count) => {
     await openShell();
     await act(async () => {
       fireEvent.press(tab(name));
     });
     await waitFor(() => expect(screen).toHavePathname(path));
-    // Header title + tab label.
-    expect((await screen.findAllByText(name)).length).toBeGreaterThanOrEqual(2);
+    // 2 where the tab label has the same text as the title.
+    await waitFor(() =>
+      expect(screen.queryAllByText(title).length).toBeGreaterThanOrEqual(count),
+    );
   });
 
   async function openAccount() {

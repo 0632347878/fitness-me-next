@@ -1,4 +1,5 @@
-// Copied from apps/web/src/lib/i18n.ts at commit 49f9b30.
+// Copied from apps/web/src/lib/i18n.ts at commit 49f9b30. Changed here: Russian counts
+// that web declines wrongly ("1 дней подряд", "0 упражнения").
 // TODO(slice 4): dedupe with web (move to a shared package after the presale merge).
 export const translations = {
   en: {
@@ -153,12 +154,12 @@ export const translations = {
 
     dashboard: {
       greeting: (name?: string) => `Привет${name ? `, ${name}` : ""} 👋`,
-      streak: (n: number) => `${n} дней подряд`,
+      streak: (n: number) => `Дней подряд: ${n}`,
       keepItUp: "Так держать!",
       workoutsThisWeek: "На этой неделе",
       workoutsSub: "Тренировки",
       streakLabel: "Дней подряд",
-      streakSub: "Текущая серия",
+      streakSub: "Серия",
       weightLabel: "кг · вес",
       weightSub: "Текущий",
       totalWorkouts: "Всего тренировок",
@@ -243,7 +244,7 @@ export const translations = {
       previous: "Назад",
       next: "Вперёд",
       page: (p: number, total: number) => `Страница ${p} из ${total}`,
-      count: (n: number) => `${n} упражнени${n === 1 ? "е" : n < 5 ? "я" : "й"}`,
+      count: (n: number) => `Упражнений: ${n}`,
     },
 
     // Settings

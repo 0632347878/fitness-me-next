@@ -1,5 +1,14 @@
 # Repwise frontend work log
 
+## 2026-12-26 — Mobile 5.2–5.9: all pages
+
+- Onboarding, dashboard, today's plan with exercise swap, workouts, set logger, exercises, programs, metrics, history reset, saved language and theme, EN/RU. AI coach and payments are not on mobile.
+- Fix: requests without a body no longer send a JSON `Content-Type`; Fastify answered 400, so a plan could not be created from the app.
+- Review: fresh architect, approve with fixes; all 13 findings fixed (set numbers could overwrite logged sets, two loggers for one session, previous account's cache after sign-in, Android keyboard, sheet height, app remount on profile refetch, and smaller ones). The fixes were checked by Primary, not reviewed again.
+- Checks: `tsc`, lint, 282 Jest tests, iOS and Android bundles, full journey at 390 px in headless Chromium against the local API (register to second login, EN/RU, dark/light).
+- Not checked: a real phone or emulator, keyboard and back button on a device, the production API from the app.
+- Web follow-ups: picker loads 100 of ~930 exercises, `weeklyActivity` is never sent by the API, guided progress does not refresh after logging.
+
 ## 2026-12-26 — Presale buttons lead to the waitlist while checkout is off
 
 - New flag `presale-checkout` (off): hero, plan and sticky buttons go to the waitlist form with the picked plan (`source` = `repwise-presale-<plan>`). No registration, no checkout request. Copy, FAQ and page title say checkout is not open yet. Flag on restores the old behaviour; checkout errors now scroll into view.
