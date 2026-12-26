@@ -12,11 +12,11 @@ graph="$root/graphify-out/graph.json"
 if ! command -v graphify >/dev/null 2>&1; then
   echo "Graph: the graphify CLI is not installed. Use targeted search."
 elif [[ ! -f "$graph" ]]; then
-  echo "Graph: none in $root. Use targeted search."
+  echo "Graph: none in $root. If the project instructions name a shared graph, query that one. Otherwise use targeted search."
 else
   # A commit or an uncommitted edit newer than the graph means it may be out of date.
-  # Docs and agent files are not code, so they do not count.
-  code=(. ':!*.md' ':!.claude' ':!.codex' ':!.agents')
+  # Docs, agent files and the graph itself are not code, so they do not count.
+  code=(. ':!*.md' ':!.claude' ':!.codex' ':!.agents' ':!graphify-out')
   stale=false
   last_commit="$(git -C "$root" log -1 --format=%ct -- "${code[@]}" 2>/dev/null || echo 0)"
   built="$(stat -f %m "$graph" 2>/dev/null || stat -c %Y "$graph" 2>/dev/null || echo 0)"
