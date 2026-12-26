@@ -1,5 +1,12 @@
 # Repwise frontend work log
 
+## 2026-12-27 — Android APK 1.0.1 and the Russian text bug
+
+- Mobile pages pushed: `fa500ef`. Distribution by direct link, no stores (user's decision).
+- APK 1.0.1 (versionCode 2) built locally and signed with our own key, 60 MB, production API. Unused storage and overlay permissions removed, larger touch area on the password toggle. These follow-up changes are not committed yet.
+- Checks: 282 Jest tests, `tsc`. Android 16 emulator, debug build + local API: registration, onboarding, guided workout, measurement, date picker, exercise search, RU + light theme, start without a connection and retry. Release APK: updates over 1.0.0, starts, production answers a wrong password. Not checked: a real phone, iPhone, a successful production login from the app.
+- Bug (user): Russian text in the English version. Cause: all 7 program templates are Russian-only in the backend seed (`packages/database/prisma/seed.ts`) and `/programs` has no language. Confirmed on the local database; production needs a login to check. The scan found one more case: the web exercise picker's empty message follows the typed letters, not the language. Tickets are on the board, nothing is fixed yet.
+
 ## 2026-12-26 — Mobile 5.2–5.9: all pages
 
 - Onboarding, dashboard, today's plan with exercise swap, workouts, set logger, exercises, programs, metrics, history reset, saved language and theme, EN/RU. AI coach and payments are not on mobile.

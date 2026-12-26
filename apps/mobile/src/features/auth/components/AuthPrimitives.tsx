@@ -139,7 +139,7 @@ export function FInput({
             accessibilityRole="button"
             accessibilityLabel={show ? "Hide password" : "Show password"}
             onPress={() => setShow((v) => !v)}
-            hitSlop={8}
+            hitSlop={16}
             style={styles.toggleVisibility}
           >
             <Text style={styles.toggleGlyph}>{show ? "○" : "●"}</Text>
