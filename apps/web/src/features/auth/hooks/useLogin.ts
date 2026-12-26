@@ -2,6 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { readNextFromLocation } from "@/lib/safe-next";
 import { loginApi } from "../auth.api";
 import type { AuthTokens, LoginInput } from "../auth.schemas";
 import type { AxiosError } from "axios";
@@ -14,7 +15,7 @@ export function useLogin() {
     mutationFn: loginApi,
     onSuccess: (data) => {
       saveAuthTokens(data);
-      router.push("/dashboard");
+      router.push(readNextFromLocation() ?? "/dashboard");
     },
   });
 }

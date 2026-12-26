@@ -104,6 +104,8 @@ export const translations = {
     // Settings
     settings: {
       title: "Account",
+      planFounding: "Founding member",
+      planPro: "PRO",
       language: "Language",
       appearance: "Appearance",
       themeDark: "Dark",
@@ -247,6 +249,8 @@ export const translations = {
     // Settings
     settings: {
       title: "Аккаунт",
+      planFounding: "Основатель",
+      planPro: "PRO",
       language: "Язык",
       appearance: "Тема",
       themeDark: "Тёмная",

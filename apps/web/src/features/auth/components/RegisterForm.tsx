@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import clsx from "clsx";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { readNextFromLocation, withNext } from "@/lib/safe-next";
 import { FmStyles } from "@/components/fm";
 import { useRegister } from "../hooks/useRegister";
 import { registerSchema, type RegisterInput } from "../auth.schemas";
@@ -68,6 +69,8 @@ function StepDots({ step }: { step: 1 | 2 }) {
 export function RegisterForm() {
   const { mutate, isPending, error } = useRegister();
   const [step, setStep] = useState<1 | 2>(1);
+  const [next, setNext] = useState<string | null>(null);
+  useEffect(() => setNext(readNextFromLocation()), []);
 
   const { register, handleSubmit, watch, trigger, formState: { errors } } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
@@ -148,7 +151,7 @@ export function RegisterForm() {
       <div className={s.footer}>
         <span className={s.footerText}>
           Already have an account?{" "}
-          <Link href="/login" className={s.footerLink}>
+          <Link href={withNext("/login", next)} className={s.footerLink}>
             Sign in
           </Link>
         </span>

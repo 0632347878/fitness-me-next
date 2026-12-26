@@ -3,6 +3,8 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { readNextFromLocation, withNext } from "@/lib/safe-next";
 import { FmStyles } from "@/components/fm";
 import { useLogin } from "../hooks/useLogin";
 import { loginSchema, type LoginInput } from "../auth.schemas";
@@ -10,6 +12,8 @@ import { Logo, FInput, FButton } from "./AuthPrimitives";
 import s from "./LoginForm.module.css";
 
 export function LoginForm() {
+  const [next, setNext] = useState<string | null>(null);
+  useEffect(() => setNext(readNextFromLocation()), []);
   const { mutate, isPending, error } = useLogin();
   const { register, handleSubmit, formState: { errors } } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
   const apiError = error?.response?.data?.message ?? (error ? "Login failed" : null);
@@ -42,7 +46,7 @@ export function LoginForm() {
       <div className={s.footer}>
         <span className={s.footerText}>
           Don&apos;t have an account?{" "}
-          <Link href="/register" className={s.footerLink}>
+          <Link href={withNext("/register", next)} className={s.footerLink}>
             Sign up
           </Link>
         </span>

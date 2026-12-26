@@ -1,5 +1,7 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
+import { getPaymentStatus } from "@/features/payments";
 import { useLang, useT } from "@/lib/lang-context";
 import { useSettings } from "@/lib/settings-context";
 import { useTheme } from "@/lib/theme-context";
@@ -35,10 +37,24 @@ export function AccountPopup({ onLogout }: AccountPopupProps) {
   const { lang, setLang, loading: langLoading } = useLang();
   const { theme, toggle: toggleTheme } = useTheme();
   const t = useT();
+  // Display only (no feature gating). Fetched when the popup opens.
+  const { data: plan } = useQuery({
+    queryKey: ["payments", "status"],
+    queryFn: getPaymentStatus,
+    enabled: isOpen,
+    staleTime: 60_000,
+    retry: false,
+  });
 
   if (!isOpen) return null;
 
   const labels = t.settings;
+  const planLabel =
+    plan?.userType === "PRO"
+      ? plan.purchases.some((p) => p.product === "FOUNDING" && p.status === "PAID")
+        ? labels.planFounding
+        : labels.planPro
+      : null;
 
   return (
     <>
@@ -48,6 +64,7 @@ export function AccountPopup({ onLogout }: AccountPopupProps) {
         {/* Header */}
         <div className={s.header}>
           <span className={s.title}>{labels.title}</span>
+          {planLabel && <span className={s.planBadge}>{planLabel}</span>}
           <button className={s.closeBtn} onClick={close}>
             <CloseIcon />
           </button>

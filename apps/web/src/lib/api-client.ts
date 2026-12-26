@@ -1,10 +1,22 @@
 import axios from "axios";
 import { clearAuthTokens, getAccessToken, getRefreshToken, saveAuthTokens } from "./auth-storage";
+import { withNext } from "./safe-next";
 
 export const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001",
   withCredentials: false,
 });
+
+// Sends an expired session to /login, keeping the current page as `next` so the
+// user returns to it (e.g. purchase intent). The value is validated when read.
+function redirectToLogin() {
+  const { pathname, search } = window.location;
+  if (pathname === "/login" || pathname === "/register") {
+    window.location.replace("/login");
+    return;
+  }
+  window.location.replace(withNext("/login", pathname + search));
+}
 
 // Installed PWAs restore their last session after relaunch.
 if (typeof window !== "undefined") {
@@ -36,7 +48,7 @@ if (typeof window !== "undefined") {
       const refreshToken = getRefreshToken();
       if (!refreshToken) {
         clearAuthTokens();
-        window.location.replace("/login");
+        redirectToLogin();
         return Promise.reject(error);
       }
 
@@ -72,7 +84,7 @@ if (typeof window !== "undefined") {
       } catch (refreshErr) {
         processQueue(refreshErr, null);
         clearAuthTokens();
-        window.location.replace("/login");
+        redirectToLogin();
         return Promise.reject(refreshErr);
       } finally {
         isRefreshing = false;
