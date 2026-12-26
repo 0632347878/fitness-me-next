@@ -1,5 +1,20 @@
 # Repwise frontend work log
 
+## 2026-12-26 — Presale landing: motion effects, real waitlist storage
+
+- Waitlist: `/api/waitlist` now stores the address through the backend (`POST /waitlist`, table `WaitlistEntry`) and returns 502 when it is not saved, so the form shows an error instead of a false "You're on the list". `WAITLIST_WEBHOOK_URL` is no longer used. **Release order: backend first**, otherwise the form always shows the error.
+- Landing: drifting colour background, word-by-word headline, tilting live set-logger preview (replaces the ticker), marquee, scroll reveals, pointer spotlight, drawn icons, rotating border on the founding card, scroll progress, smooth FAQ. No new dependencies (`landing-motion.ts` + CSS). Reduced motion and no-JS show the complete static page.
+- Fix: the founding card button was grey (`.priceCta` overrode `.priceCtaMain`); now accent.
+- Checks: `tsc`, `next build`; headless Chromium at 1440/1280/768/390/360, dark + light, and reduced motion: no horizontal overflow, no unrevealed blocks, no page errors (only the local 404 for Vercel Analytics); form success and failure paths. Not checked: real devices, Safari, Firefox.
+- Review: fresh architect, approve with fixes. Fixed: FAQ transition now off under reduced motion; pointer leave cancels the pending tilt frame; unused `data-glow` removed. Rebuilt and rechecked by Primary.
+- Follow-up: pause control for the marquee and preview (WCAG 2.2.2).
+- Pending: commit, push (user's OK).
+
+## 2026-12-26 — Web deploy: shared API (slice 4.1–4.4)
+
+- Pushed `main` `b0d4da1..7d52b6a` with the user's OK; new build live on repwise.online by 18:23 EET.
+- Checks: new `/presale` CSS served, 10 routes return 200, API `/health` 200, CORS preflight OK for the web origin. Not checked on production: login and logged-in flows.
+
 ## 2026-12-26 — Mobile slice 4: API integration
 
 Plan: `docs/plan/mobile-slice-4-api.md`.

@@ -23,6 +23,8 @@ export const PREVIEW = {
   caption: "Stylised preview of the set logger — not a real screenshot.",
   exercise: "Back squat",
   target: "4 sets · 6 reps",
+  chips: ["RPE 8", "Rest 90 s"],
+  progress: "Sets logged",
   rows: [
     { n: 1, load: "90 kg", reps: "6", done: true },
     { n: 2, load: "95 kg", reps: "6", done: true },
@@ -31,36 +33,46 @@ export const PREVIEW = {
   ],
 } as const;
 
+export const MARQUEE = ["Full body", "Upper / lower", "Push pull legs", "Sets", "Reps", "Load", "RPE", "Rest"] as const;
+
 export type FeatureStatus = "shipped" | "next" | "coming";
 
-export const FEATURES: { title: string; body: string; status: FeatureStatus }[] = [
+export type FeatureIcon = "log" | "library" | "programs" | "metrics" | "mobile" | "coach";
+
+export const FEATURES: { title: string; body: string; status: FeatureStatus; icon: FeatureIcon }[] = [
   {
     title: "Workout and set logging",
+    icon: "log",
     body: "Log sets, reps and load for each exercise, see the target RPE and rest, and review your workout history.",
     status: "shipped",
   },
   {
     title: "Exercise library",
+    icon: "library",
     body: "Search by muscle group and equipment, with alternatives when something does not suit you. Works in English and Russian.",
     status: "shipped",
   },
   {
     title: "Training programs",
+    icon: "programs",
     body: "Pick a structure such as full body, upper/lower or push/pull/legs, and switch programs when your needs change.",
     status: "shipped",
   },
   {
     title: "Body metrics",
+    icon: "metrics",
     body: "Track bodyweight, body fat and muscle mass alongside your training.",
     status: "shipped",
   },
   {
     title: "Mobile app",
+    icon: "mobile",
     body: "A native app for iOS and Android is in progress. Founding members get it as it ships.",
     status: "next",
   },
   {
     title: "AI coach",
+    icon: "coach",
     body: "Personalised workout suggestions. Built, but switched off until it is good enough to ship.",
     status: "coming",
   },

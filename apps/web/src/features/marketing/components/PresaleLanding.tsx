@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import clsx from "clsx";
 import Link from "next/link";
 import { classifyCheckoutError, createCheckout, hasToken, type CheckoutErrorKind } from "@/features/payments";
@@ -12,91 +12,140 @@ import {
   FEATURES,
   FOOTER,
   HERO,
+  MARQUEE,
   PREVIEW,
   PRICING,
   REFUND,
   STATUS_LABEL,
   WAITLIST,
+  type FeatureIcon,
   type Plan,
 } from "../content";
+import { useLandingMotion } from "./landing-motion";
 import s from "./PresaleLanding.module.css";
+
+/** Stagger index for reveal and entrance animations. */
+const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
 function scrollToId(id: string) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.getElementById(id)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
 }
 
-// ─── Set-log ticker: the app's core loop, cycling sample sets ────────────────
-const SAMPLE_SETS = [
-  { ex: "Back squat", set: "4×6", load: "100 kg" },
-  { ex: "Bench press", set: "3×8", load: "80 kg" },
-  { ex: "Deadlift", set: "1×5", load: "140 kg" },
-  { ex: "Pull-up", set: "3×10", load: "BW" },
-  { ex: "Romanian DL", set: "3×10", load: "60 kg" },
-];
+// ─── Headline: words rise out of a mask, the second line carries the gradient ─
+function HeroTitle() {
+  let i = 0;
+  return (
+    <h1 id="hero-title" className={s.heroTitle}>
+      {HERO.title.map((line, l) => (
+        <span key={line} className={s.heroLine}>
+          {line.split(" ").map((word) => (
+            <span key={word} className={s.wordMask}>
+              <span className={clsx(s.word, l === 1 && s.wordHot)} style={at(i++)}>
+                {word}
+              </span>{" "}
+            </span>
+          ))}
+        </span>
+      ))}
+    </h1>
+  );
+}
 
-function SetLogTicker() {
-  const [i, setI] = useState(0);
-  const [n, setN] = useState(1);
+// ─── Stylised product preview (illustration, not a screenshot) ───────────────
+// The demo logs one set at a time, holds on the finished workout, then restarts.
+function ProductPreview() {
+  const total = PREVIEW.rows.length;
+  const [done, setDone] = useState<number>(PREVIEW.rows.filter((r) => r.done).length);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => {
-      setI((v) => (v + 1) % SAMPLE_SETS.length);
-      setN((v) => v + 1);
-    }, 2200);
+    const id = setInterval(() => setDone((v) => (v >= total ? 0 : v + 1)), 1800);
     return () => clearInterval(id);
-  }, []);
-
-  const set = SAMPLE_SETS[i];
+  }, [total]);
 
   return (
-    <div className={s.ticker} aria-hidden="true">
-      <div className={s.tickerCountLabel}>
-        Set
-        <span key={n} className={s.tickerCount}>
-          {String(n).padStart(3, "0")}
-        </span>
-      </div>
-      <div className={s.tickerDivider} />
-      <div key={`ex-${i}`} className={s.tickerEx}>
-        <div className={s.tickerExName}>{set.ex}</div>
-        <div className={s.tickerExMeta}>
-          {set.set} <span className={s.dot}>·</span> {set.load}
+    <figure className={s.previewFigure}>
+      {/* Real screenshots: drop files in apps/web/public/presale/ and render them here, e.g.
+          <Image src="/presale/set-logger.png" alt="Repwise set logger" width={390} height={844} /> */}
+      <div className={s.previewStage} data-tilt>
+        <div className={s.previewTilt}>
+          <div className={s.previewCard} role="img" aria-label="Illustration of the Repwise set logger">
+            <div className={s.previewHead}>
+              <div>
+                <div className={s.previewEx}>{PREVIEW.exercise}</div>
+                <div className={s.previewTarget}>{PREVIEW.target}</div>
+              </div>
+              <span className={s.previewTag}>Today</span>
+            </div>
+            <ul className={s.previewRows}>
+              {PREVIEW.rows.map((r, i) => (
+                <li key={r.n} className={s.previewRow} data-done={i < done} data-active={i === done}>
+                  <span className={s.previewN}>{r.n}</span>
+                  <span className={s.previewVal}>{r.load}</span>
+                  <span className={s.previewVal}>× {r.reps}</span>
+                  <span className={s.previewCheck}>✓</span>
+                </li>
+              ))}
+            </ul>
+            <div className={s.progress}>
+              <div className={s.progressTop}>
+                <span>{PREVIEW.progress}</span>
+                <span key={done} className={s.progressCount}>
+                  {done}/{total}
+                </span>
+              </div>
+              <div className={s.progressTrack}>
+                <div className={s.progressFill} style={{ transform: `scaleX(${done / total})` }} />
+              </div>
+            </div>
+          </div>
+          {PREVIEW.chips.map((c) => (
+            <span key={c} className={s.chip} aria-hidden="true">{c}</span>
+          ))}
         </div>
+      </div>
+      <figcaption className={s.previewCaption}>{PREVIEW.caption}</figcaption>
+    </figure>
+  );
+}
+
+function Marquee() {
+  return (
+    <div className={s.marquee} aria-hidden="true">
+      <div className={s.marqueeTrack}>
+        {/* Two identical halves: the track loops at -50%. */}
+        {[0, 1].map((half) => (
+          <div key={half} className={s.marqueeHalf}>
+            {[...MARQUEE, ...MARQUEE].map((w, i) => (
+              <span key={i} className={s.marqueeItem}>{w}</span>
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
-// ─── Stylised product preview (illustration, not a screenshot) ───────────────
-function ProductPreview() {
+// Strokes use pathLength=1 so CSS can draw them on reveal.
+const ICONS: Record<FeatureIcon, string[]> = {
+  log: ["M3 9v6", "M6 6v12", "M6 12h12", "M18 6v12", "M21 9v6"],
+  library: ["M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14", "M16 16l5 5"],
+  programs: ["M4 6h16v14H4z", "M4 10h16", "M8 3v4", "M16 3v4", "M8 15l2.5 2.5L16 13"],
+  metrics: ["M3 4v16h18", "M7 15l4-5 3 3 6-7"],
+  mobile: ["M7 3h10v18H7z", "M11 18h2"],
+  coach: ["M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"],
+};
+
+function FeatureGlyph({ icon }: { icon: FeatureIcon }) {
   return (
-    <figure className={s.previewFigure}>
-      {/* Real screenshots: drop files in apps/web/public/presale/ and render them here, e.g.
-          <Image src="/presale/set-logger.png" alt="Repwise set logger" width={390} height={844} /> */}
-      <div className={s.previewCard} role="img" aria-label="Illustration of the Repwise set logger">
-        <div className={s.previewHead}>
-          <div>
-            <div className={s.previewEx}>{PREVIEW.exercise}</div>
-            <div className={s.previewTarget}>{PREVIEW.target}</div>
-          </div>
-          <span className={s.previewTag}>Today</span>
-        </div>
-        <ul className={s.previewRows}>
-          {PREVIEW.rows.map((r) => (
-            <li key={r.n} className={s.previewRow} data-done={r.done}>
-              <span className={s.previewN}>{r.n}</span>
-              <span className={s.previewVal}>{r.load}</span>
-              <span className={s.previewVal}>× {r.reps}</span>
-              <span className={s.previewCheck}>{r.done ? "✓" : ""}</span>
-            </li>
-          ))}
-        </ul>
-        <SetLogTicker />
-      </div>
-      <figcaption className={s.previewCaption}>{PREVIEW.caption}</figcaption>
-    </figure>
+    <span className={s.featureIcon} aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        {ICONS[icon].map((d) => (
+          <path key={d} d={d} pathLength={1} />
+        ))}
+      </svg>
+    </span>
   );
 }
 
@@ -125,6 +174,9 @@ function WaitlistForm() {
   if (state === "done") {
     return (
       <p className={s.waitlistDone} role="status">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} />
+        </svg>
         {WAITLIST.done}
       </p>
     );
@@ -168,6 +220,8 @@ export function PresaleLanding() {
   const [checkoutError, setCheckoutError] = useState<CheckoutErrorKind | null>(null);
   const [cancelled, setCancelled] = useState(false);
   const autoStarted = useRef(false);
+  const pageRef = useRef<HTMLDivElement>(null);
+  useLandingMotion(pageRef);
 
   // Hide the sticky mobile CTA while pricing or the waitlist is on screen.
   useEffect(() => {
@@ -265,7 +319,13 @@ export function PresaleLanding() {
   }
 
   return (
-    <div className={s.page}>
+    <div className={s.page} ref={pageRef}>
+      <div className={s.scrollBar} aria-hidden="true" />
+      <div className={s.aurora} aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
       <header className={s.nav}>
         <span className={s.logo}>Repwise</span>
         <nav aria-label="Page" className={s.navLinks}>
@@ -282,11 +342,7 @@ export function PresaleLanding() {
         <section className={s.hero} aria-labelledby="hero-title">
           <div className={s.heroText}>
             <span className={s.heroBadge}>{HERO.badge}</span>
-            <h1 id="hero-title" className={s.heroTitle}>
-              {HERO.title[0]}
-              <br />
-              {HERO.title[1]}
-            </h1>
+            <HeroTitle />
             <p className={s.heroSubtitle}>{HERO.subtitle}</p>
             <p className={s.heroAudience}>{HERO.audience}</p>
             <p className={s.heroFounding}>{HERO.founding}</p>
@@ -305,12 +361,15 @@ export function PresaleLanding() {
           <ProductPreview />
         </section>
 
+        <Marquee />
+
         {/* Today vs next */}
         <section className={s.section} aria-labelledby="features-title">
-          <h2 id="features-title" className={s.sectionTitle}>What you get today, and what is next</h2>
+          <h2 id="features-title" className={s.sectionTitle} data-reveal>What you get today, and what is next</h2>
           <ul className={s.featuresGrid}>
-            {FEATURES.map((f) => (
-              <li key={f.title} className={s.featureCard}>
+            {FEATURES.map((f, i) => (
+              <li key={f.title} className={s.featureCard} data-icon={f.icon} data-reveal data-glow style={at(i % 3)}>
+                <FeatureGlyph icon={f.icon} />
                 <span className={s.statusPill} data-status={f.status}>
                   {STATUS_LABEL[f.status]}
                 </span>
@@ -323,7 +382,7 @@ export function PresaleLanding() {
 
         {/* Pricing */}
         <section id="pricing" className={s.section} aria-labelledby="pricing-title">
-          <h2 id="pricing-title" className={s.sectionTitle}>{PRICING.title}</h2>
+          <h2 id="pricing-title" className={s.sectionTitle} data-reveal>{PRICING.title}</h2>
           <p className={s.sectionLead}>{PRICING.subtitle}</p>
           {cancelled && (
             <div role="status" className={s.notice}>
@@ -356,8 +415,8 @@ export function PresaleLanding() {
             </div>
           )}
           <div className={s.pricingRow}>
-            {PRICING.plans.map((p) => (
-              <article key={p.id} className={clsx(s.priceCard, p.highlight && s.highlight)}>
+            {PRICING.plans.map((p, i) => (
+              <article key={p.id} className={clsx(s.priceCard, p.highlight && s.highlight)} data-reveal data-glow style={at(i)}>
                 <div className={s.priceTop}>
                   <h3 className={s.priceEyebrow}>{p.eyebrow}</h3>
                   {p.badge && <span className={s.priceBadge}>{p.badge}</span>}
@@ -391,7 +450,7 @@ export function PresaleLanding() {
 
         {/* Refund */}
         <section className={s.section} aria-labelledby="refund-title">
-          <div className={s.refund}>
+          <div className={s.refund} data-reveal>
             <span className={s.refundMark} aria-hidden="true">✓</span>
             <div>
               <h2 id="refund-title" className={s.refundTitle}>{REFUND.title}</h2>
@@ -402,10 +461,10 @@ export function PresaleLanding() {
 
         {/* FAQ */}
         <section id="faq" className={s.section} aria-labelledby="faq-title">
-          <h2 id="faq-title" className={s.sectionTitle}>Questions</h2>
+          <h2 id="faq-title" className={s.sectionTitle} data-reveal>Questions</h2>
           <div className={s.faqList}>
-            {FAQ.map((f) => (
-              <details key={f.q} className={s.faqItem}>
+            {FAQ.map((f, i) => (
+              <details key={f.q} className={s.faqItem} data-reveal style={at(i)}>
                 <summary className={s.faqSummary}>{f.q}</summary>
                 <p className={s.faqAnswer}>{f.a}</p>
               </details>
@@ -415,17 +474,19 @@ export function PresaleLanding() {
 
         {/* Builder */}
         <section className={s.section} aria-labelledby="builder-title">
-          <div className={s.builder}>
+          <div className={s.builder} data-reveal>
             <h2 id="builder-title" className={s.builderTitle}>{BUILDER.title}</h2>
             <p className={s.builderBody}>{BUILDER.body}</p>
           </div>
         </section>
 
         {/* Waitlist */}
-        <section id="waitlist" className={clsx(s.section, s.waitlistWrap)} aria-labelledby="waitlist-title">
-          <h2 id="waitlist-title" className={s.sectionTitle}>{WAITLIST.title}</h2>
+        <section id="waitlist" className={s.section} aria-labelledby="waitlist-title">
+          <div className={s.waitlistWrap} data-reveal data-glow>
+          <h2 id="waitlist-title" className={s.sectionTitle} data-reveal>{WAITLIST.title}</h2>
           <p className={s.sectionLead}>{WAITLIST.body}</p>
           <WaitlistForm />
+          </div>
         </section>
       </main>
 
