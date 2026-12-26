@@ -1,5 +1,24 @@
 # Repwise frontend work log
 
+## 2026-12-26 — Mobile slice 4: API integration
+
+Plan: `docs/plan/mobile-slice-4-api.md`.
+
+- [x] 4.1 Shared HTTP contract, API modules, query keys, contract test — architect approved (review + fix verification), committed
+- [ ] 4.2 Web: dashboard, workouts, exercises, metrics via shared
+- [ ] 4.3 Web: auth, programs, plans, users via shared
+- [ ] 4.4 Mobile: fetch adapter, auth via shared, delete `fitness-api.ts`
+- [ ] 4.5 (optional) Web call sites use `queryKeys`
+
+4.1 delivered: `packages/shared/src/{http.ts,api/*,query-keys.ts}` and `./api`, `./http`, `./query-keys` exports; `src/api.ts` removed. Additive: no web/mobile call sites use it yet. `queryKeys` leaves out `["payments","status"]` (payments stays web-only).
+Checks: shared `tsc`, mobile `tsc` / jest 200/200 (68 existing + 132 new) / lint, web `tsc --noEmit` pass; one-off web-vs-shared type and signature parity on TS 5.9 clean; `graphify update .` ran. `next build` not run (dev server on :3100 in use).
+Decisions (deviations from the plan's "copied exactly"):
+- `auth.logout(options?: { accessToken?: string })` adds an optional parameter and a conditional `Authorization` header, because mobile clears tokens before the background logout (`apps/mobile/src/lib/auth-context.tsx:57-65`). `logout()` with no arguments sends the same request as web.
+- Auth names are `auth.register/login/getMe/logout`; 4.3 will alias `registerApi/loginApi/getMeApi/logoutApi` in web.
+- The unused `apps/mobile/src/lib/fitness-api.ts` now takes the new type shapes (`DashboardStats.recentWorkouts: RecentWorkout[]`, wider `Exercise`) until it is deleted in 4.4.
+
+Next: 4.2 web adapter (4.4 depends only on 4.1).
+
 ## 2026-12-26 — Fix: presale landing CSS resets override class spacing
 
 - `PresaleLanding.module.css`: the margin/padding reset is now `.page :where(h1, h2, h3, p, ul)` (single-class specificity), so the class rules declared after it apply. It was zeroing more than the two reported: `.heroFounding`, `.sectionTitle`, `.sectionLead`, `.featuresGrid`, `.pricingNote`, `.refundTitle`, `.builderTitle`, `.faqAnswer`, `.waitlistDone`, `.waitlistError`. `.page ul { list-style: none }` unchanged.
