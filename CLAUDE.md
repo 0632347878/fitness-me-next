@@ -14,3 +14,14 @@ Add project-specific instructions below this line. Keep confirmed requirements s
 
 - Project-specific rules, commands, architecture and Graphify paths live in `AGENTS.md` (and nested `apps/*/AGENTS.md`). Read them before any task; ignore its `.codex/` workflow paths and use `.claude/AGENT_WORKFLOW.md` instead.
 - Mobile app work follows `docs/plan/mobile-rn-plan.md`.
+
+## Kanban sync (Repwise)
+
+- Every task lives as a card on the Obsidian board `/Users/mac/Documents/Obsidian Vault/Startup/fitness-app/Kanban.md`. Columns: Backlog, This quarter, This week, In progress, Review, Blocked, Done.
+- Move the card at each workflow step, together with the worklog line, not at the end:
+  - task chosen → In progress;
+  - handed to architect review → Review;
+  - confirmed findings → back to In progress, plus one `Fix: …` card per finding;
+  - approved, or pushed/deployed with the user's OK → Done `@{date}` with the commit or deploy id;
+  - waiting on the user or outside → Blocked `← reason`.
+- Use the `repwise-progress-sync` skill for the full mapping, DevLog/Overview and `events.md`. The role skills' "Local rules" say which role moves which cards.
