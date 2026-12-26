@@ -1,5 +1,15 @@
 # Repwise frontend work log
 
+## 2026-12-26 — Trunk-based: `mobile-rebuild` + presale merged into `main`
+
+- Decision (user): work in `main`, hide unfinished work behind feature flags; feature branches retired.
+- `mobile-rebuild` fast-forwarded into `main` (39 commits). `feat/presale-checkout` merged (`4583a52`). Conflicts: `useLogin`, `useRegister`, `api-client` — kept `main`'s `auth-storage` (PWA session restore) and added the presale `next` redirect / `redirectToLogin()`; `work-log.md` — both sides kept.
+- `payments.api.ts`: `hasToken()` uses `getAccessToken()` (PWA restored session); `classifyCheckoutError` treats 404 as `unavailable` so the CTA falls back to the waitlist when the API has no payments module (`8349500`).
+- Checks: web `tsc` + `next build` pass; mobile `tsc` pass, jest 68/68, `expo lint` clean. `node_modules` reinstalled for pnpm 10.30.3.
+- Pushed `main` (`8349500`); old branches pushed as backups.
+- Process gap: done by Primary without the AGENT_WORKFLOW large/risky flow (no architect plan/review, no Graphify). Fresh architect review of `4583a52` conflict resolution + `8349500` requested 2026-12-26 — pending.
+- Remaining: landing copy OK + visual check 360/390/768/1280; `WAITLIST_WEBHOOK_URL` not set (signups only logged); delete `../fitness-me-next-presale` clone (uncommitted `pnpm-lock.yaml` only).
+
 ## 2026-12-19 — Presale: VAT note — branch `feat/presale-checkout`
 
 - Pricing note now ends with "Prices include VAT where applicable." (`PRICING.note` in `features/marketing/content.ts`, EN only). Matches backend Stripe Tax setup (tax-inclusive prices).
