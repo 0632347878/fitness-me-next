@@ -8,6 +8,7 @@
 - L1: a failed profile request shows Retry / Log out instead of sending the user to onboarding; an open screen stays.
 - L3: Programs keep the old language on screen until the new one arrives.
 - Checks: `tsc`, `pnpm build`; headless Chromium, production build, local API: server sets kept after delayed and failed refetch and after remove + add; forced 500 on the profile; EN journey has no Cyrillic; `/exercises` search focused at 390 and 1280 px. Picker with 933 rows: жим 147, грудь 47, трицепс 46, подъем 96, штанга 67, спина 68, икры 23.
+- Review of these fixes: approved. After it, one change: the log button no longer waits for the session refetch (saved sets are already in the cache).
 
 ## 2026-12-28 — en-content: program texts by language on web (D)
 

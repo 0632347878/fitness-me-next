@@ -235,8 +235,8 @@ export function SetLogger({ session, allSessions, initialExerciseId, onDone }: S
       qc.invalidateQueries({ queryKey: ["workouts"] });
       qc.invalidateQueries({ queryKey: ["dashboard-stats"] });
       // The guided page reads this one session; ["workouts"] does not match it.
-      // Returned: the button stays busy until the server's copy is back.
-      return qc.invalidateQueries({ queryKey: ["workout", session.id] });
+      // Not awaited: the saved sets are already in the cache, a slow refetch must not block the next set.
+      qc.invalidateQueries({ queryKey: ["workout", session.id] });
     },
   });
 
