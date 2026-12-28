@@ -1,5 +1,11 @@
 # Repwise frontend work log
 
+## 2026-12-28 — en-content: full catalogue in the web picker (B2)
+
+- The picker asked for one page of 100 out of 933. `getAllExercises` now loads page 1, then the rest, for both callers (`/workouts` and the set logger). One failed page fails the whole list: the picker shows an error with Retry, and "Loading…" while it waits. No API change. Unused `useAllExercises` replaced by `usePickerExercises`.
+- Checks: `tsc`, `pnpm build`. Headless Chromium at 390×844, production build, local API: 933 rows, open 23–33 ms, keystroke 11–16 ms (first and clear up to 35 ms); with 4× CPU throttling open 82–121 ms, keystroke up to 18 ms (first and clear up to 114 ms). Search finds the last exercise by EN and RU name. A forced 500 on page 5 showed the error and no rows; Retry loaded 933.
+- Not checked: a real phone.
+
 ## 2026-12-28 — en-content: web picker texts (B1) and guided progress (B3)
 
 - B1, exercise picker language: the empty text was already fixed in `7317760`. Still wrong with RU: category pills, category badges and muscle chips in the picker, the whole swap drawer (`AlternativeDrawer`) and the header / not-found text of `/workouts/[id]` were English. Now they follow the language.

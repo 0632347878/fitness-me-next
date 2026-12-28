@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getExercises } from "@/features/exercises/exercises.api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { usePickerExercises } from "@/features/exercises/exercises.hooks";
 import { T, Icon, FmBtn, FmBadge, FmExercisePicker } from "@/components/fm";
 import { useLang, useT } from "@/lib/lang-context";
 import { logSets, finishWorkout, type WorkoutSession, type WorkoutSet, type PrescribedSlot } from "../workouts.api";
@@ -135,16 +135,9 @@ export function SetLogger({ session, allSessions, initialExerciseId, onDone }: S
   const [showNote, setShowNote] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
 
-  const { data: exData } = useQuery({
-    queryKey: ["exercises-all", lang],
-    queryFn: () => getExercises({ limit: 100, lang }),
-    staleTime: Infinity,
-  });
-  const exercises = (exData?.items ?? []).map((ex) => ({
-    ...ex,
-    name: lang === "ru" ? (ex.nameRu ?? ex.name) : ex.name,
-    altName: lang === "ru" ? ex.name : ex.nameRu,
-  }));
+  // Guided sessions list their own slots and have no picker.
+  const picker = usePickerExercises(lang, !isGuided);
+  const { exercises } = picker;
 
   const recentIds = [...new Map(
     allSessions
@@ -314,7 +307,7 @@ export function SetLogger({ session, allSessions, initialExerciseId, onDone }: S
             </div>
           </>
         ) : (
-          <FmExercisePicker value={exerciseId} onChange={handleExerciseChange} exercises={exercises} recentIds={recentIds} />
+          <FmExercisePicker value={exerciseId} onChange={handleExerciseChange} {...picker} recentIds={recentIds} />
         )}
 
         {exerciseId && (

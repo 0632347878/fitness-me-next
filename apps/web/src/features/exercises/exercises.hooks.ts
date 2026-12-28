@@ -1,5 +1,7 @@
+import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  getAllExercises,
   getExercises,
   getExercise,
   getEquipmentList,
@@ -32,14 +34,29 @@ export function useExercises(query: ExercisesQuery = {}) {
   });
 }
 
-/** Fetch ALL exercises (no pagination) — used for exercise picker in plan builder */
-export function useAllExercises() {
-  return useQuery({
-    queryKey: ["exercises", "all"],
-    queryFn: () => getExercises({ limit: 1000 }),
-    staleTime: 10 * 60_000,
-    select: (data) => data.items,
+/** The whole catalogue for the exercise pickers, named in `lang`. */
+export function usePickerExercises(lang: "en" | "ru", enabled: boolean) {
+  const query = useQuery({
+    queryKey: ["exercises-all", lang],
+    queryFn: () => getAllExercises(lang),
+    staleTime: Infinity,
+    enabled,
   });
+  const exercises = useMemo(
+    () => (query.data ?? []).map((ex) => ({
+      ...ex,
+      name: lang === "ru" ? (ex.nameRu ?? ex.name) : ex.name,
+      altName: lang === "ru" ? ex.name : ex.nameRu,
+    })),
+    [query.data, lang],
+  );
+  return {
+    exercises,
+    // isFetching covers a retry, which would otherwise keep showing the error.
+    loading: query.isFetching && !query.data,
+    failed: query.isError && !query.data,
+    retry: () => void query.refetch(),
+  };
 }
 
 export function useExercise(id: string) {

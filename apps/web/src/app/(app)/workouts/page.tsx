@@ -8,7 +8,7 @@ import {
   type WorkoutSession,
   type WorkoutHistory,
 } from "@/features/workouts/workouts.api";
-import { getExercises } from "@/features/exercises/exercises.api";
+import { usePickerExercises } from "@/features/exercises/exercises.hooks";
 import { useTodayWorkout, useStartTodayWorkout } from "@/features/plans/hooks/usePlans";
 import { Icon, FmBtn, FmPageLoader, FmEmpty, FmExercisePicker, AppHeader } from "@/components/fm";
 import { WorkoutHistoryCard } from "@/features/workouts/components/WorkoutHistoryCard";
@@ -39,17 +39,7 @@ export default function WorkoutsPage() {
   const { data: today } = useTodayWorkout();
   const startToday = useStartTodayWorkout();
 
-  const { data: exData } = useQuery({
-    queryKey: ["exercises-all", lang],
-    queryFn: () => getExercises({ limit: 100, lang }),
-    staleTime: Infinity,
-    enabled: pickingExercise,
-  });
-  const exercises = (exData?.items ?? []).map((ex) => ({
-    ...ex,
-    name: lang === "ru" ? (ex.nameRu ?? ex.name) : ex.name,
-    altName: lang === "ru" ? ex.name : ex.nameRu,
-  }));
+  const picker = usePickerExercises(lang, pickingExercise);
 
   const { mutate: start, isPending: starting } = useMutation({
     mutationFn: () => startWorkout(),
@@ -92,7 +82,7 @@ export default function WorkoutsPage() {
               <p className={s.modalTitle}>{t.workouts.newWorkout}</p>
               <p className={s.modalBody}>{t.workouts.newWorkoutBody}</p>
             </div>
-            <FmExercisePicker value={startExerciseId} onChange={setStartExerciseId} exercises={exercises} />
+            <FmExercisePicker value={startExerciseId} onChange={setStartExerciseId} {...picker} />
             <div className={s.modalActions}>
               <FmBtn variant="ghost" className="flex-1" onClick={() => { setPickingExercise(false); setStartExerciseId(""); }}>{t.workouts.cancel}</FmBtn>
               <FmBtn className="flex-1" disabled={!startExerciseId} loading={starting} onClick={() => start()}>{t.workouts.start}</FmBtn>

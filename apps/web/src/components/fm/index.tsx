@@ -289,12 +289,15 @@ function MuscleChip({ bucket }: { bucket: string }) {
 const ALL_CATS = ["STRENGTH", "CARDIO", "MOBILITY", "FLEXIBILITY"] as const;
 
 export function FmExercisePicker({
-  value, onChange, exercises, recentIds = [],
+  value, onChange, exercises, recentIds = [], loading = false, failed = false, retry,
 }: {
   value: string;
   onChange: (id: string) => void;
   exercises: { id: string; name: string; altName?: string | null; category: string; muscleGroups?: string[] }[];
   recentIds?: string[];
+  loading?: boolean;
+  failed?: boolean;
+  retry?: () => void;
 }) {
   const { lang } = useLang();
   const [open, setOpen] = useState(false);
@@ -399,7 +402,16 @@ export function FmExercisePicker({
             )}
 
             {/* Grouped sections */}
-            {search ? (
+            {loading ? (
+              <div className={s.noResults} role="status">{lang === "ru" ? "Загрузка…" : "Loading…"}</div>
+            ) : failed ? (
+              <div className={s.noResults} role="alert">
+                <p>{lang === "ru" ? "Не удалось загрузить упражнения" : "Could not load exercises"}</p>
+                <button type="button" className={s.catPill} onClick={retry}>
+                  {lang === "ru" ? "Повторить" : "Retry"}
+                </button>
+              </div>
+            ) : search ? (
               <>
                 {filtered.map(renderExRow)}
                 {filtered.length === 0 && (
