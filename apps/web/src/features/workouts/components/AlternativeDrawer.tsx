@@ -21,7 +21,17 @@ const EQUIPMENT_LABELS: Record<string, string> = {
   SMITH_MACHINE: "Smith machine",
 };
 
-const label = (eq: string) => EQUIPMENT_LABELS[eq] ?? eq;
+const EQUIPMENT_LABELS_RU: Record<string, string> = {
+  BODYWEIGHT: "Свой вес",
+  RESISTANCE_BAND: "Резинка",
+  PULL_UP_BAR: "Турник",
+  DUMBBELL: "Гантели",
+  KETTLEBELL: "Гиря",
+  BARBELL: "Штанга",
+  CABLE: "Блок",
+  MACHINE: "Тренажёр",
+  SMITH_MACHINE: "Машина Смита",
+};
 
 interface Props {
   exerciseId: string;
@@ -32,6 +42,8 @@ interface Props {
 
 export function AlternativeDrawer({ exerciseId, open, onClose, onSelect }: Props) {
   const { lang } = useLang();
+  const label = (eq: string) =>
+    (lang === "ru" ? EQUIPMENT_LABELS_RU : EQUIPMENT_LABELS)[eq] ?? eq;
   const { data: profile } = useUserProfile();
 
   // Bodyweight first — it's the "I have nothing today" case the button promises.
@@ -66,8 +78,10 @@ export function AlternativeDrawer({ exerciseId, open, onClose, onSelect }: Props
 
         {/* Header */}
         <div className={s.header}>
-          <p className={s.headerEyebrow}>Swap this exercise</p>
-          <p className={s.headerTitle}>{label(equipment)} alternatives</p>
+          <p className={s.headerEyebrow}>{lang === "ru" ? "Заменить упражнение" : "Swap this exercise"}</p>
+          <p className={s.headerTitle}>
+            {lang === "ru" ? `Замены: ${label(equipment)}` : `${label(equipment)} alternatives`}
+          </p>
 
           {options.length > 1 && (
             <div className={s.chips}>
@@ -85,7 +99,9 @@ export function AlternativeDrawer({ exerciseId, open, onClose, onSelect }: Props
 
           {injuryCount > 0 && (
             <p className={s.injuryNote}>
-              Filtered around {injuryCount} flagged condition{injuryCount > 1 ? "s" : ""}
+              {lang === "ru"
+                ? `Учтены ограничения по здоровью: ${injuryCount}`
+                : `Filtered around ${injuryCount} flagged condition${injuryCount > 1 ? "s" : ""}`}
             </p>
           )}
         </div>
@@ -96,8 +112,11 @@ export function AlternativeDrawer({ exerciseId, open, onClose, onSelect }: Props
             <div className={s.loadingWrap}><FmPageLoader /></div>
           ) : alternatives.length === 0 ? (
             <div className={s.emptyState}>
-              No {label(equipment).toLowerCase()} substitute matches this movement.
-              {options.length > 1 && " Try another equipment option above."}
+              {lang === "ru"
+                ? `Для этого движения нет замены (${label(equipment).toLowerCase()}).`
+                : `No ${label(equipment).toLowerCase()} substitute matches this movement.`}
+              {options.length > 1 &&
+                (lang === "ru" ? " Выберите другое оборудование выше." : " Try another equipment option above.")}
             </div>
           ) : (
             alternatives.map((alt) => (
@@ -108,7 +127,7 @@ export function AlternativeDrawer({ exerciseId, open, onClose, onSelect }: Props
               >
                 {/* GIF thumbnail */}
                 {alt.gifUrl ? (
-                  <img src={alt.gifUrl} alt={alt.name} className={s.thumb} />
+                  <img src={alt.gifUrl} alt={lang === "ru" ? (alt.nameRu ?? alt.name) : alt.name} className={s.thumb} />
                 ) : (
                   <div className={s.thumbPlaceholder}>
                     <span>🏋️</span>

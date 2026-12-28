@@ -42,6 +42,17 @@ export const CAT_LABEL: Record<string, string> = {
   MOBILITY:    "Mobility",
 };
 
+const CAT_LABEL_RU: Record<string, string> = {
+  STRENGTH:    "Силовые",
+  CARDIO:      "Кардио",
+  FLEXIBILITY: "Растяжка",
+  MOBILITY:    "Мобильность",
+};
+
+const BUCKET_LABEL_RU: Record<string, string> = {
+  Push: "Жим", Pull: "Тяга", Legs: "Ноги", Core: "Кор", Other: "Другое",
+};
+
 // Muscle group → display bucket
 const MG_BUCKET: Record<string, string> = {
   chest: "Push", shoulders: "Push", triceps: "Push",
@@ -258,6 +269,7 @@ export function FmEmpty({ icon: IconComp, title, body, action }: {
 
 // ─── MuscleChip ───────────────────────────────────────────────────────────────
 function MuscleChip({ bucket }: { bucket: string }) {
+  const { lang } = useLang();
   const icons: Record<string, React.ReactNode> = {
     Push: <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 2C8 2 5 6 5 10c0 3 2 5 4 6v4h6v-4c2-1 4-3 4-6 0-4-3-8-7-8z"/></svg>,
     Pull: <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg>,
@@ -268,7 +280,7 @@ function MuscleChip({ bucket }: { bucket: string }) {
   return (
     <span className={s.bucketChip}>
       {icons[bucket] ?? icons.Other}
-      {bucket}
+      {lang === "ru" ? BUCKET_LABEL_RU[bucket] ?? bucket : bucket}
     </span>
   );
 }
@@ -321,7 +333,7 @@ export function FmExercisePicker({
         <span className={clsx(s.exName, isSelected && s.selected)}>{ex.name}</span>
         <div className={s.exMeta}>
           <MuscleChip bucket={bucket} />
-          <FmBadge cat={ex.category} />
+          <FmBadge cat={ex.category} label={lang === "ru" ? CAT_LABEL_RU[ex.category] : undefined} />
         </div>
       </button>
     );
@@ -371,7 +383,7 @@ export function FmExercisePicker({
                   data-active={active}
                   style={{ "--cat-color": col } as CSSProperties}
                   className={s.catPill}
-                >{CAT_LABEL[cat]}</button>
+                >{(lang === "ru" ? CAT_LABEL_RU : CAT_LABEL)[cat]}</button>
               );
             })}
           </div>

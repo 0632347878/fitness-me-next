@@ -5,12 +5,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getWorkout, getWorkouts } from "@/features/workouts/workouts.api";
 import { SetLogger } from "@/features/workouts/components/SetLogger";
 import { FmPageLoader, AppHeader } from "@/components/fm";
+import { useLang } from "@/lib/lang-context";
 import { useSettings } from "@/lib/settings-context";
 
 export default function WorkoutSessionPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { open: openSettings } = useSettings();
+  const { lang } = useLang();
   const qc = useQueryClient();
 
   const { data: session, isLoading } = useQuery({
@@ -28,7 +30,7 @@ export default function WorkoutSessionPage() {
   if (!session) {
     return (
       <div className="py-10 px-4 text-center text-fm-text-sub">
-        Workout not found.
+        {lang === "ru" ? "Тренировка не найдена." : "Workout not found."}
       </div>
     );
   }
@@ -36,7 +38,7 @@ export default function WorkoutSessionPage() {
   return (
     <div className="min-h-dvh bg-fm-bg">
       <AppHeader
-        title="Workout"
+        title={lang === "ru" ? "Тренировка" : "Workout"}
         onAccountClick={openSettings}
       />
       <SetLogger
