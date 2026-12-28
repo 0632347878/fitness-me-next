@@ -1,4 +1,4 @@
-import type { HttpClient } from "../http";
+import { langParams, type HttpClient, type LangOptions } from "../http";
 
 export type PrescribedExercise = {
   planExerciseId: string;
@@ -65,10 +65,12 @@ export type WorkoutPlan = {
 };
 
 export const createPlansApi = (http: HttpClient) => ({
-  generatePlan: () => http.request<WorkoutPlan>({ method: "POST", path: "/plans/generate" }),
-  getMyPlan: () => http.request<WorkoutPlan | null>({ method: "GET", path: "/plans/me" }),
-  getTodayWorkout: () =>
-    http.request<TodayWorkout | null>({ method: "GET", path: "/plans/me/today" }),
+  generatePlan: (options?: LangOptions) =>
+    http.request<WorkoutPlan>({ method: "POST", path: "/plans/generate", ...langParams(options) }),
+  getMyPlan: (options?: LangOptions) =>
+    http.request<WorkoutPlan | null>({ method: "GET", path: "/plans/me", ...langParams(options) }),
+  getTodayWorkout: (options?: LangOptions) =>
+    http.request<TodayWorkout | null>({ method: "GET", path: "/plans/me/today", ...langParams(options) }),
   startTodayWorkout: () =>
     http.request<{ id: string }>({ method: "POST", path: "/plans/me/start-today" }),
 });

@@ -1,4 +1,4 @@
-import type { HttpClient } from "../http";
+import { langParams, type HttpClient, type LangOptions } from "../http";
 
 export type ScienceLevel = "STRONG" | "MODERATE" | "ANECDOTAL";
 
@@ -80,20 +80,35 @@ export type UpdateProfileInput = Partial<{
 
 export const createProgramsApi = (http: HttpClient) => ({
   // Programs
-  getPrograms: () => http.request<ProgramTemplate[]>({ method: "GET", path: "/programs" }),
-  getRecommendedPrograms: (params: RecommendParams) =>
-    http.request<RecommendedProgram[]>({ method: "GET", path: "/programs/recommend", params }),
-  getMyProgram: () =>
-    http.request<ProgramTemplate | null>({ method: "GET", path: "/programs/me" }),
-  assignProgram: async (templateId: string): Promise<void> => {
-    await http.request<unknown>({ method: "POST", path: "/programs/me", body: { templateId } });
+  getPrograms: (options?: LangOptions) =>
+    http.request<ProgramTemplate[]>({ method: "GET", path: "/programs", ...langParams(options) }),
+  getRecommendedPrograms: (params: RecommendParams, options?: LangOptions) =>
+    http.request<RecommendedProgram[]>({
+      method: "GET",
+      path: "/programs/recommend",
+      params: { ...params, ...langParams(options).params },
+    }),
+  getMyProgram: (options?: LangOptions) =>
+    http.request<ProgramTemplate | null>({ method: "GET", path: "/programs/me", ...langParams(options) }),
+  assignProgram: async (templateId: string, options?: LangOptions): Promise<void> => {
+    await http.request<unknown>({
+      method: "POST",
+      path: "/programs/me",
+      body: { templateId },
+      ...langParams(options),
+    });
   },
-  getProgram: (idOrSlug: string) =>
-    http.request<ProgramTemplate>({ method: "GET", path: `/programs/${idOrSlug}` }),
+  getProgram: (idOrSlug: string, options?: LangOptions) =>
+    http.request<ProgramTemplate>({ method: "GET", path: `/programs/${idOrSlug}`, ...langParams(options) }),
 
   // User profile
-  getUserProfile: () =>
-    http.request<UserProfile | null>({ method: "GET", path: "/users/me/profile" }),
-  updateUserProfile: (data: UpdateProfileInput) =>
-    http.request<UserProfile>({ method: "PATCH", path: "/users/me/profile", body: data }),
+  getUserProfile: (options?: LangOptions) =>
+    http.request<UserProfile | null>({ method: "GET", path: "/users/me/profile", ...langParams(options) }),
+  updateUserProfile: (data: UpdateProfileInput, options?: LangOptions) =>
+    http.request<UserProfile>({
+      method: "PATCH",
+      path: "/users/me/profile",
+      body: data,
+      ...langParams(options),
+    }),
 });

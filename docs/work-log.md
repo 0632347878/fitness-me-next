@@ -1,5 +1,13 @@
 # Repwise frontend work log
 
+## 2026-12-28 — en-content: program texts by language on web (D)
+
+- Web sends `lang` on programs, recommendations, my program, profile, plans, today and the AI coach's profile request; `lang` is last in those query keys. Server texts replace `localizeProgram` and `templateNameRu` on web (mobile unchanged).
+- Shared API takes an optional `{ lang }` object, so mobile can still pass the functions as `queryFn`; without it no `params` are sent.
+- After a mutation, copies cached for the other language are dropped (`lib/refresh-query.ts`). Found in the live run: a stale `en` profile from before onboarding sent a Russian user to onboarding on switching to EN.
+- Checks: web `tsc`, `pnpm build`, mobile `tsc`, 286 mobile tests. Headless Chromium 390 px, production build, local API. EN: no Cyrillic in text, placeholders, aria-labels, titles, alt or input values on onboarding (8 steps), dashboard with today's plan, swap drawer, Programs (For me, All, after choosing) and picker (933 rows and no results). RU: Russian program texts; EN↔RU updates the open dashboard and Programs screen. No program, plan or profile request without `lang`.
+- Not checked: AI coach route (not run). Fixed English labels on Programs and today's plan stay English in RU. Release order: backend first.
+
 ## 2026-12-28 — en-content: full catalogue in the web picker (B2)
 
 - The picker asked for one page of 100 out of 933. `getAllExercises` now loads page 1, then the rest, for both callers (`/workouts` and the set logger). One failed page fails the whole list: the picker shows an error with Retry, and "Loading…" while it waits. No API change. Unused `useAllExercises` replaced by `usePickerExercises`.

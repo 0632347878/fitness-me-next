@@ -1,6 +1,5 @@
 "use client";
 
-import { localizeProgram } from "@fitness-me/shared/api";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -80,14 +79,16 @@ export function OnboardingWizard() {
   // have the inputs the recommender needs.
   const canRecommend = step === "program" && !!draft.sport && !!draft.experienceLevel;
   const { data: recommended, isLoading: loadingRecs } = useQuery({
-    queryKey: ["programs", "recommend", draft.experienceLevel, draft.sport, draft.daysPerWeek],
+    queryKey: ["programs", "recommend", draft.experienceLevel, draft.sport, draft.daysPerWeek, lang],
     queryFn: () =>
-      getRecommendedPrograms({
-        experienceLevel: draft.experienceLevel!,
-        sport: draft.sport ?? undefined,
-        daysPerWeek: draft.daysPerWeek ?? undefined,
-      }),
-    select: (list) => list.map((p) => localizeProgram(p, lang)),
+      getRecommendedPrograms(
+        {
+          experienceLevel: draft.experienceLevel!,
+          sport: draft.sport ?? undefined,
+          daysPerWeek: draft.daysPerWeek ?? undefined,
+        },
+        { lang },
+      ),
     enabled: canRecommend,
   });
 

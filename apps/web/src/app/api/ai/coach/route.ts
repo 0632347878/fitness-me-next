@@ -77,11 +77,11 @@ function buildCoachContext(profile: any, stats: any) {
   };
 }
 
-async function getBackendContext(authHeader: string) {
+async function getBackendContext(authHeader: string, lang: "en" | "ru") {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
   const headers = { Authorization: authHeader };
   const [profileResponse, statsResponse] = await Promise.all([
-    fetch(`${apiUrl}/users/me/profile`, { headers, cache: "no-store" }),
+    fetch(`${apiUrl}/users/me/profile?lang=${lang}`, { headers, cache: "no-store" }),
     fetch(`${apiUrl}/dashboard/stats`, { headers, cache: "no-store" }),
   ]);
 
@@ -133,7 +133,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const context = await getBackendContext(authHeader);
+    const context = await getBackendContext(authHeader, parsed.data.lang);
     if (context.unauthorized) {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }

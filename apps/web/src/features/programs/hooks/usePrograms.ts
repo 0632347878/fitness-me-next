@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { localizeProgram } from "@fitness-me/shared/api";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLang } from "@/lib/lang-context";
+import { refreshQuery } from "@/lib/refresh-query";
 import {
   assignProgram,
   getMyProgram,
@@ -16,13 +16,15 @@ export const PROGRAMS_KEY = ["programs"] as const;
 export const MY_PROGRAM_KEY = ["programs", "me"] as const;
 export const USER_PROFILE_KEY = ["users", "me", "profile"] as const;
 
+// Queries with server texts carry `lang` last, so the prefixes above still match.
+// keepPreviousData: a language switch must not blank an open screen.
+
 /** All available program templates */
 export function usePrograms() {
   const { lang } = useLang();
   return useQuery({
-    queryKey: PROGRAMS_KEY,
-    queryFn: getPrograms,
-    select: (list) => list.map((p) => localizeProgram(p, lang)),
+    queryKey: [...PROGRAMS_KEY, lang],
+    queryFn: () => getPrograms({ lang }),
     staleTime: 5 * 60_000,
   });
 }
@@ -31,9 +33,8 @@ export function usePrograms() {
 export function useRecommendedPrograms(params: RecommendParams | null) {
   const { lang } = useLang();
   return useQuery({
-    queryKey: ["programs", "recommend", params],
-    queryFn: () => getRecommendedPrograms(params!),
-    select: (list) => list.map((p) => localizeProgram(p, lang)),
+    queryKey: ["programs", "recommend", params, lang],
+    queryFn: () => getRecommendedPrograms(params!, { lang }),
     enabled: !!params,
     staleTime: 60_000,
   });
@@ -43,9 +44,9 @@ export function useRecommendedPrograms(params: RecommendParams | null) {
 export function useMyProgram() {
   const { lang } = useLang();
   return useQuery({
-    queryKey: MY_PROGRAM_KEY,
-    queryFn: getMyProgram,
-    select: (p) => p && localizeProgram(p, lang),
+    queryKey: [...MY_PROGRAM_KEY, lang],
+    queryFn: () => getMyProgram({ lang }),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -58,13 +59,14 @@ export function useMyProgram() {
  */
 export function useAssignProgram() {
   const qc = useQueryClient();
+  const { lang } = useLang();
   return useMutation({
-    mutationFn: (templateId: string) => assignProgram(templateId),
+    mutationFn: (templateId: string) => assignProgram(templateId, { lang }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: MY_PROGRAM_KEY });
-      qc.invalidateQueries({ queryKey: USER_PROFILE_KEY });
+      refreshQuery(qc, MY_PROGRAM_KEY);
+      refreshQuery(qc, USER_PROFILE_KEY);
       // Broad "plans" prefix covers both plans.me and plans.me.today.
-      qc.invalidateQueries({ queryKey: ["plans"] });
+      refreshQuery(qc, ["plans"]);
       qc.invalidateQueries({ queryKey: ["dashboard-stats"] });
     },
   });
@@ -72,20 +74,24 @@ export function useAssignProgram() {
 
 /** User training profile (level, sport, equipment…) */
 export function useUserProfile() {
+  const { lang } = useLang();
   return useQuery({
-    queryKey: USER_PROFILE_KEY,
-    queryFn: getUserProfile,
+    queryKey: [...USER_PROFILE_KEY, lang],
+    queryFn: () => getUserProfile({ lang }),
+    // The app shell gates on this query: without it a switch would remount the page.
+    placeholderData: keepPreviousData,
   });
 }
 
 /** Update user training profile */
 export function useUpdateUserProfile() {
   const qc = useQueryClient();
+  const { lang } = useLang();
   return useMutation({
-    mutationFn: (data: UpdateProfileInput) => updateUserProfile(data),
+    mutationFn: (data: UpdateProfileInput) => updateUserProfile(data, { lang }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: USER_PROFILE_KEY });
-      qc.invalidateQueries({ queryKey: MY_PROGRAM_KEY });
+      refreshQuery(qc, USER_PROFILE_KEY);
+      refreshQuery(qc, MY_PROGRAM_KEY);
     },
   });
 }

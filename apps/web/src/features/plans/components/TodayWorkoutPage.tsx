@@ -68,7 +68,7 @@ export function TodayWorkoutPage({ compact = false }: { compact?: boolean }) {
       {/* Header */}
       <div className={s.header}>
         <p className={s.headerEyebrow}>
-          {(lang === "ru" && today.plan.templateNameRu) || today.plan.templateName}
+          {today.plan.templateName}
         </p>
         <h1 className={s.headerTitle}>
           {today.dayLabel}
