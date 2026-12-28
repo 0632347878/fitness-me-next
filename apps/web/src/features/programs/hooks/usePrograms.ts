@@ -17,7 +17,7 @@ export const MY_PROGRAM_KEY = ["programs", "me"] as const;
 export const USER_PROFILE_KEY = ["users", "me", "profile"] as const;
 
 // Queries with server texts carry `lang` last, so the prefixes above still match.
-// keepPreviousData: a language switch must not blank an open screen.
+// keepPreviousData: the old language stays on screen until the new one arrives.
 
 /** All available program templates */
 export function usePrograms() {
@@ -26,6 +26,7 @@ export function usePrograms() {
     queryKey: [...PROGRAMS_KEY, lang],
     queryFn: () => getPrograms({ lang }),
     staleTime: 5 * 60_000,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -37,6 +38,9 @@ export function useRecommendedPrograms(params: RecommendParams | null) {
     queryFn: () => getRecommendedPrograms(params!, { lang }),
     enabled: !!params,
     staleTime: 60_000,
+    // Across languages only: new filters must not show the previous results.
+    placeholderData: (previous, previousQuery) =>
+      JSON.stringify(previousQuery?.queryKey[2]) === JSON.stringify(params) ? previous : undefined,
   });
 }
 

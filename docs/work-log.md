@@ -1,12 +1,21 @@
 # Repwise frontend work log
 
+## 2026-12-28 — en-content: fixes after review of the web slices
+
+- H1: the focused search field on `/exercises` took the clear button's rule and collapsed; its own focus rule is back.
+- M1: Russian words find exercises in the web pickers again (`lib/exercise-search.ts`; е matches ё). Narrower synonyms than before, to cut noise. Mobile and the server search of `/exercises` are not covered (backlog).
+- M2: set numbers come from the highest used number, saved sets go into the cache at once, and the log button waits for the refetch. A slow or failed refetch, or removing a row, no longer overwrites sets.
+- L1: a failed profile request shows Retry / Log out instead of sending the user to onboarding; an open screen stays.
+- L3: Programs keep the old language on screen until the new one arrives.
+- Checks: `tsc`, `pnpm build`; headless Chromium, production build, local API: server sets kept after delayed and failed refetch and after remove + add; forced 500 on the profile; EN journey has no Cyrillic; `/exercises` search focused at 390 and 1280 px. Picker with 933 rows: жим 147, грудь 47, трицепс 46, подъем 96, штанга 67, спина 68, икры 23.
+
 ## 2026-12-28 — en-content: program texts by language on web (D)
 
 - Web sends `lang` on programs, recommendations, my program, profile, plans, today and the AI coach's profile request; `lang` is last in those query keys. Server texts replace `localizeProgram` and `templateNameRu` on web (mobile unchanged).
 - Shared API takes an optional `{ lang }` object, so mobile can still pass the functions as `queryFn`; without it no `params` are sent.
 - After a mutation, copies cached for the other language are dropped (`lib/refresh-query.ts`). Found in the live run: a stale `en` profile from before onboarding sent a Russian user to onboarding on switching to EN.
 - Checks: web `tsc`, `pnpm build`, mobile `tsc`, 286 mobile tests. Headless Chromium 390 px, production build, local API. EN: no Cyrillic in text, placeholders, aria-labels, titles, alt or input values on onboarding (8 steps), dashboard with today's plan, swap drawer, Programs (For me, All, after choosing) and picker (933 rows and no results). RU: Russian program texts; EN↔RU updates the open dashboard and Programs screen. No program, plan or profile request without `lang`.
-- Not checked: AI coach route (not run). Fixed English labels on Programs and today's plan stay English in RU. Release order: backend first.
+- Not checked: AI coach route (not run). Fixed English labels on Programs and today's plan stay English in RU. Release order: WEB FIRST, then backend. Production backend `b8357ba` ignores `?lang=`, so until the backend release programs stay Russian for everyone, as today.
 
 ## 2026-12-28 — en-content: full catalogue in the web picker (B2)
 
