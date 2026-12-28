@@ -2,6 +2,7 @@
 
 import React, { useState, type CSSProperties } from "react";
 import clsx from "clsx";
+import { exerciseMatcher } from "@/lib/exercise-search";
 import { useLang } from "@/lib/lang-context";
 import s from "./fm.module.css";
 
@@ -304,11 +305,10 @@ export function FmExercisePicker({
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState<string | null>(null);
   const selected = exercises.find((e) => e.id === value);
-  const query = search.trim().toLowerCase();
-
   const base = catFilter ? exercises.filter((e) => e.category === catFilter) : exercises;
-  const filtered = query
-    ? base.filter((e) => [e.name, e.altName].some((n) => n?.toLowerCase().includes(query)))
+  const matches = exerciseMatcher(search);
+  const filtered = search.trim()
+    ? base.filter((e) => matches(e.name, e.altName))
     : base;
 
   // Build display: recent section + grouped sections
