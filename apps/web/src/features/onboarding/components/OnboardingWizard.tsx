@@ -1,5 +1,6 @@
 "use client";
 
+import { localizeProgram } from "@fitness-me/shared/api";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -86,6 +87,7 @@ export function OnboardingWizard() {
         sport: draft.sport ?? undefined,
         daysPerWeek: draft.daysPerWeek ?? undefined,
       }),
+    select: (list) => list.map((p) => localizeProgram(p, lang)),
     enabled: canRecommend,
   });
 

@@ -26,10 +26,6 @@
   pointer-events: none;
 }
 
-.searchIconCyr {
-  color: var(--fm-accent-raw);
-}
-
 .searchInput {
   width: 100%;
   padding: 10px 40px 10px 38px;
@@ -44,10 +40,6 @@
 }
 
 .searchInput:focus,
-.searchInputCyr {
-  border-color: var(--fm-accent);
-}
-
 .searchClear {
   position: absolute;
   right: 10px;

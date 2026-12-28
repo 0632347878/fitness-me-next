@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { FmBtn, FmPageLoader } from "@/components/fm";
 import { useTodayWorkout, useGeneratePlan, useStartTodayWorkout } from "../hooks/usePlans";
 import { useMyProgram } from "@/features/programs/hooks/usePrograms";
+import { useLang } from "@/lib/lang-context";
 import { AlternativeDrawer } from "@/features/workouts/components/AlternativeDrawer";
 import type { PrescribedExercise } from "../plans.api";
 import type { Exercise } from "@/features/exercises/exercises.api";
@@ -14,6 +15,7 @@ import s from "./TodayWorkoutPage.module.css";
 
 export function TodayWorkoutPage({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
+  const { lang } = useLang();
   const { data: today, isLoading } = useTodayWorkout();
   const { data: myProgram } = useMyProgram();
   const generatePlan = useGeneratePlan();
@@ -66,7 +68,7 @@ export function TodayWorkoutPage({ compact = false }: { compact?: boolean }) {
       {/* Header */}
       <div className={s.header}>
         <p className={s.headerEyebrow}>
-          {today.plan.templateName}
+          {(lang === "ru" && today.plan.templateNameRu) || today.plan.templateName}
         </p>
         <h1 className={s.headerTitle}>
           {today.dayLabel}
@@ -101,11 +103,14 @@ export function TodayWorkoutPage({ compact = false }: { compact?: boolean }) {
 
 function ExerciseRow({ ex, index }: { ex: PrescribedExercise; index: number }) {
   const { sets, repsMin, repsMax, rpe, restSec } = ex.prescribed;
+  const { lang } = useLang();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [overrideEx, setOverrideEx] = useState<Exercise | null>(null);
   const [gifFailed, setGifFailed] = useState(false);
 
-  const displayName = overrideEx ? (overrideEx.nameRu ?? overrideEx.name) : ex.name;
+  const displayName = lang === "ru"
+    ? ((overrideEx ?? ex).nameRu ?? (overrideEx ?? ex).name)
+    : (overrideEx ?? ex).name;
   const displayExerciseId = overrideEx?.id ?? ex.exerciseId;
   const displayMuscles = overrideEx ? overrideEx.muscleGroups : ex.muscleGroups;
   const isSubstituted = !!overrideEx;

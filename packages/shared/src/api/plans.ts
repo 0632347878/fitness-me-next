@@ -22,7 +22,13 @@ export type PrescribedExercise = {
 };
 
 export type TodayWorkout = {
-  plan: { id: string; templateName: string; weeks: number; startDate: string };
+  plan: {
+    id: string;
+    templateName: string;
+    templateNameRu?: string | null;
+    weeks: number;
+    startDate: string;
+  };
   currentWeek: number;
   currentDay: number;
   dayLabel: string;

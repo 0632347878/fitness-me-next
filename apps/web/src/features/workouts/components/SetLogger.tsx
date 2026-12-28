@@ -143,6 +143,7 @@ export function SetLogger({ session, allSessions, initialExerciseId, onDone }: S
   const exercises = (exData?.items ?? []).map((ex) => ({
     ...ex,
     name: lang === "ru" ? (ex.nameRu ?? ex.name) : ex.name,
+    altName: lang === "ru" ? ex.name : ex.nameRu,
   }));
 
   const recentIds = [...new Map(

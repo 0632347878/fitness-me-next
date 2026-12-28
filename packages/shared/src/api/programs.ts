@@ -28,7 +28,19 @@ export type ProgramTemplate = {
   notFor: string[];
   scienceBacking: ScienceLevel;
   isActive: boolean;
+  /** Russian text of the fields that differ; the fields above are English. */
+  ru?: Partial<
+    Pick<
+      ProgramTemplate,
+      "name" | "shortName" | "description" | "pros" | "cons" | "bestFor" | "notFor"
+    >
+  > | null;
 };
+
+/** The program with its texts in the given language. */
+export function localizeProgram<T extends ProgramTemplate>(program: T, lang: string): T {
+  return lang === "ru" && program.ru ? { ...program, ...program.ru } : program;
+}
 
 export type RecReason = "LEVEL_MATCH" | "LEVEL_OK" | "DAYS_EXACT" | "DAYS_RANGE" | "SPORT_FIT";
 

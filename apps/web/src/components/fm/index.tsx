@@ -2,7 +2,7 @@
 
 import React, { useState, type CSSProperties } from "react";
 import clsx from "clsx";
-import { smartMatch, hasCyrillic } from "@/lib/transliterate";
+import { useLang } from "@/lib/lang-context";
 import s from "./fm.module.css";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
@@ -281,17 +281,20 @@ export function FmExercisePicker({
 }: {
   value: string;
   onChange: (id: string) => void;
-  exercises: { id: string; name: string; category: string; muscleGroups?: string[] }[];
+  exercises: { id: string; name: string; altName?: string | null; category: string; muscleGroups?: string[] }[];
   recentIds?: string[];
 }) {
+  const { lang } = useLang();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState<string | null>(null);
   const selected = exercises.find((e) => e.id === value);
-  const isCyr = hasCyrillic(search);
+  const query = search.trim().toLowerCase();
 
   const base = catFilter ? exercises.filter((e) => e.category === catFilter) : exercises;
-  const filtered = search ? base.filter((e) => smartMatch(search, e.name)) : base;
+  const filtered = query
+    ? base.filter((e) => [e.name, e.altName].some((n) => n?.toLowerCase().includes(query)))
+    : base;
 
   // Build display: recent section + grouped sections
   const recentExs = !search ? filtered.filter((e) => recentIds.includes(e.id)) : [];
@@ -332,7 +335,7 @@ export function FmExercisePicker({
         className={clsx(s.trigger, open && s.open)}
       >
         <span className={clsx(s.triggerLabel, selected && s.selected)}>
-          {selected ? selected.name : "Select exercise…"}
+          {selected ? selected.name : lang === "ru" ? "Выбери упражнение…" : "Select exercise…"}
         </span>
         <Icon.ChevDown s={14} c={T.textSub} />
       </button>
@@ -345,10 +348,9 @@ export function FmExercisePicker({
               autoFocus
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search… (ru/en)"
-              className={clsx(s.searchInput, isCyr && s.cyr)}
+              placeholder={lang === "ru" ? "Поиск…" : "Search…"}
+              className={s.searchInput}
             />
-            {isCyr && <span className={s.ruBadge}>RU</span>}
           </div>
 
           {/* Category filter pills */}
@@ -357,7 +359,7 @@ export function FmExercisePicker({
               type="button"
               onClick={() => setCatFilter(null)}
               className={clsx(s.catPill, catFilter === null && s.active)}
-            >All</button>
+            >{lang === "ru" ? "Все" : "All"}</button>
             {ALL_CATS.map((cat) => {
               const col = CAT_COLOR[cat];
               const active = catFilter === cat;
@@ -379,7 +381,7 @@ export function FmExercisePicker({
             {/* Recent section */}
             {recentExs.length > 0 && (
               <>
-                <div className={s.sectionLabel}>Recent</div>
+                <div className={s.sectionLabel}>{lang === "ru" ? "Недавние" : "Recent"}</div>
                 {recentExs.map(renderExRow)}
               </>
             )}
@@ -390,13 +392,13 @@ export function FmExercisePicker({
                 {filtered.map(renderExRow)}
                 {filtered.length === 0 && (
                   <div className={s.noResults}>
-                    {isCyr ? "Ничего не найдено" : "No results"}
+                    {lang === "ru" ? "Ничего не найдено" : "No results"}
                   </div>
                 )}
               </>
             ) : (
               groupKeys.length === 0 && recentExs.length === 0 ? (
-                <div className={s.noResults}>No results</div>
+                <div className={s.noResults}>{lang === "ru" ? "Ничего не найдено" : "No results"}</div>
               ) : groupKeys.map((bucket) => (
                 <React.Fragment key={bucket}>
                   <div className={clsx(s.sectionLabel, s.sectionLabelBucket)}>

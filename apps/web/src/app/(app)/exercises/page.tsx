@@ -1,13 +1,12 @@
 "use client";
 
-import { Suspense, useEffect, useId, useState, useMemo } from "react";
+import { Suspense, useEffect, useId, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type Exercise } from "@/features/exercises/exercises.api";
 import { useExercise, useExercises, useExerciseFilterOptions } from "@/features/exercises/exercises.hooks";
 import { T, CAT_COLOR, CAT_LABEL, FmBadge, FmBtn, FmPageLoader, AppHeader, Icon, FmStyles } from "@/components/fm";
 import { useLang, useT } from "@/lib/lang-context";
 import { useSettings } from "@/lib/settings-context";
-import { transliterate, hasCyrillic } from "@/lib/transliterate";
 import s from "./page.module.css";
 import ExerciseCard from "@/components/ui/ExerciseCard";
 import ExerciseGif from "@/components/ui/ExerciseGif";
@@ -285,16 +284,11 @@ function ExercisesPageContent() {
     });
   };
 
-  const isCyr = hasCyrillic(search);
-  const apiSearch = useMemo(() => {
-    if (!search) return undefined;
-    return lang === "ru" ? transliterate(search) : search;
-  }, [search, lang]);
 
   const { data: filterOptions } = useExerciseFilterOptions();
 
   const { data, isLoading } = useExercises({
-    search: apiSearch,
+    search: search.trim() || undefined,
     category: category || undefined,
     equipment: equipment || undefined,
     difficulty: difficulty || undefined,
@@ -313,11 +307,11 @@ function ExercisesPageContent() {
 
         {/* Search */}
         <div className={s.searchWrap}>
-          <span className={`${s.searchIcon} ${isCyr ? s.searchIconCyr : ""}`}>
+          <span className={s.searchIcon}>
             <SearchIcon />
           </span>
           <input
-            className={`${s.searchInput} ${isCyr ? s.searchInputCyr : ""}`}
+            className={s.searchInput}
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             placeholder={t.exercises.searchPlaceholder}

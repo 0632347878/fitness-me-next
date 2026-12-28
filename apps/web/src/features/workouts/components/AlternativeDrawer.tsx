@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { FmPageLoader } from "@/components/fm";
+import { useLang } from "@/lib/lang-context";
 import { useAlternatives } from "@/features/exercises/exercises.hooks";
 import { useUserProfile } from "@/features/programs/hooks/usePrograms";
 import type { Exercise } from "@/features/exercises/exercises.api";
@@ -30,6 +31,7 @@ interface Props {
 }
 
 export function AlternativeDrawer({ exerciseId, open, onClose, onSelect }: Props) {
+  const { lang } = useLang();
   const { data: profile } = useUserProfile();
 
   // Bodyweight first — it's the "I have nothing today" case the button promises.
@@ -116,7 +118,7 @@ export function AlternativeDrawer({ exerciseId, open, onClose, onSelect }: Props
                 {/* Info */}
                 <div className={s.info}>
                   <p className={s.altName}>
-                    {alt.nameRu ?? alt.name}
+                    {lang === "ru" ? (alt.nameRu ?? alt.name) : alt.name}
                   </p>
                   <p className={s.altMuscles}>
                     {alt.muscleGroups.slice(0, 2).join(" · ")}
