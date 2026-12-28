@@ -65,3 +65,15 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+
+/* Shown instead of the app when the profile cannot be loaded. */
+.loadError {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--fm-text-primary);
+}

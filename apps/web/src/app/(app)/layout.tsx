@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import clsx from "clsx";
-import { Icon, FmStyles, FmPageLoader } from "@/components/fm";
+import { Icon, FmBtn, FmStyles, FmPageLoader } from "@/components/fm";
 import { useLang, useT } from "@/lib/lang-context";
 import { SettingsProvider, useSettings } from "@/lib/settings-context";
 import { isFeatureEnabled } from "@/lib/feature-flags";
@@ -32,8 +32,13 @@ function AppShell({ children }: { children: React.ReactNode }) {
   const { lang } = useLang();
   const t = useT();
   const { open: openSettings } = useSettings();
-  const { data: profile, isLoading: profileLoading } = useUserProfile();
+  const { data: profile, isLoading: profileLoading, isError: profileError, refetch } = useUserProfile();
   const onboardingOk = isOnboardingComplete(profile);
+  // A failed or pending request (a language switch is a new one) says nothing
+  // about onboarding: an open screen stays.
+  const [wasOnboarded, setWasOnboarded] = useState(false);
+  if (onboardingOk && !wasOnboarded) setWasOnboarded(true);
+  const showApp = onboardingOk || (wasOnboarded && profile === undefined);
 
   const TABS = [
     { href: "/dashboard", label: t.nav.home,      IconComp: Icon.Home },
@@ -54,14 +59,25 @@ function AppShell({ children }: { children: React.ReactNode }) {
     // Logged in but hasn't finished onboarding → collect the profile first.
     // Without this, the injury/equipment filters and plan generation run on an
     // empty profile.
-    if (!profileLoading && !onboardingOk) {
+    if (!profileLoading && !profileError && !showApp) {
       router.replace("/onboarding");
     }
-  }, [router, onboardingOk, profileLoading]);
+  }, [router, showApp, profileLoading, profileError]);
+
+  if (profileError && !showApp) {
+    return (
+      <div className={clsx("app-column", s.loadError)} role="alert">
+        <FmStyles />
+        <p>{lang === "ru" ? "Не удалось загрузить профиль." : "Could not load your profile."}</p>
+        <FmBtn onClick={() => void refetch()}>{lang === "ru" ? "Повторить" : "Retry"}</FmBtn>
+        <FmBtn variant="ghost" onClick={handleLogout}>{lang === "ru" ? "Выйти" : "Log out"}</FmBtn>
+      </div>
+    );
+  }
 
   // Gate the render until onboarding status is known — otherwise the dashboard
   // paints for a frame before the redirect above fires (the flicker).
-  if (profileLoading || !onboardingOk) return <FmPageLoader />;
+  if (!showApp) return <FmPageLoader />;
 
   return (
     <div className={clsx("app-column", s.shell)}>
