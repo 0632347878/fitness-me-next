@@ -1,3 +1,4 @@
+import { localizeProgram } from "@fitness-me/shared/api";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@fitness-me/shared/query-keys";
 import { format } from "date-fns";
@@ -120,6 +121,7 @@ export function OnboardingWizard() {
         sport: draft.sport ?? undefined,
         daysPerWeek: draft.daysPerWeek ?? undefined,
       }),
+    select: (list) => list.map((p) => localizeProgram(p, lang)),
     enabled: isLast && Boolean(draft.sport && draft.experienceLevel),
   });
 

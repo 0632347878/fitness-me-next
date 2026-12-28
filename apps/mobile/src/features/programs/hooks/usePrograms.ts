@@ -1,5 +1,7 @@
 // Ported from apps/web/src/features/programs/hooks/usePrograms.ts.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { localizeProgram } from "@fitness-me/shared/api";
+import { useLang } from "../../../lib/lang-context";
 import {
   assignProgram,
   getMyProgram,
@@ -15,18 +17,22 @@ export const USER_PROFILE_KEY = ["users", "me", "profile"] as const;
 
 /** All available program templates */
 export function usePrograms() {
+  const { lang } = useLang();
   return useQuery({
     queryKey: PROGRAMS_KEY,
     queryFn: getPrograms,
+    select: (list) => list.map((p) => localizeProgram(p, lang)),
     staleTime: 5 * 60_000,
   });
 }
 
 /** Recommendations ranked by score */
 export function useRecommendedPrograms(params: RecommendParams | null) {
+  const { lang } = useLang();
   return useQuery({
     queryKey: ["programs", "recommend", params],
     queryFn: () => getRecommendedPrograms(params!),
+    select: (list) => list.map((p) => localizeProgram(p, lang)),
     enabled: !!params,
     staleTime: 60_000,
   });
@@ -34,9 +40,11 @@ export function useRecommendedPrograms(params: RecommendParams | null) {
 
 /** Current user's assigned program */
 export function useMyProgram() {
+  const { lang } = useLang();
   return useQuery({
     queryKey: MY_PROGRAM_KEY,
     queryFn: getMyProgram,
+    select: (p) => p && localizeProgram(p, lang),
   });
 }
 

@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor } from "expo-router/testing-library";
 
+import { setPref } from "../lib/prefs";
 import { mockApi, renderApp, resetApp, seedTokens, user } from "../test/helpers";
 
 const press = async (name: string | RegExp) => {
@@ -69,6 +70,21 @@ describe("metrics", () => {
 });
 
 describe("programs", () => {
+  it.each([
+    ["en", "Linear progression"],
+    ["ru", "Линейная прогрессия"],
+  ])("shows the program text in the chosen language: %s", async (lang, text) => {
+    seedTokens();
+    await setPref("lang", lang);
+    const localized = { ...program, ru: { description: "Линейная прогрессия" } };
+    mockApi({
+      "GET /auth/me": { body: user },
+      "GET /programs/recommend?experienceLevel=INTERMEDIATE&daysPerWeek=4": { body: [localized] },
+    });
+    renderApp("/programs");
+    expect(await screen.findByText(text)).toBeTruthy();
+  });
+
   it("saves the chosen program and offers the plan", async () => {
     seedTokens();
     const api = mockApi({

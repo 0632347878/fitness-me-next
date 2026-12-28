@@ -18,7 +18,7 @@ import type { PrescribedExercise } from "../plans.api";
 export function TodayWorkout() {
   const router = useRouter();
   const { colors } = useTheme();
-  const { L, loadFailed, actionFailed } = useCopy();
+  const { L, lang, loadFailed, actionFailed } = useCopy();
   const today = useTodayWorkout();
   const { data: myProgram } = useMyProgram();
   const generate = useGeneratePlan();
@@ -81,7 +81,7 @@ export function TodayWorkout() {
     <View style={styles.page}>
       <View style={{ marginBottom: 20 }}>
         <FmText weight={700} style={[styles.eyebrow, { color: colors.textSub }]}>
-          {plan.plan.templateName}
+          {(lang === "ru" && plan.plan.templateNameRu) || plan.plan.templateName}
         </FmText>
         <FmCaps size={28} weight={900}>
           {plan.dayLabel}

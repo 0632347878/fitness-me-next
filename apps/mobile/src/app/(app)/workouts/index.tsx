@@ -215,6 +215,7 @@ export default function WorkoutsScreen() {
             exercises={catalogue.map((ex) => ({
               ...ex,
               name: exerciseName(ex, lang),
+              altName: lang === "ru" ? ex.name : ex.nameRu,
             }))}
           />
           {start.error ? <FmNotice>{apiErrorMessage(start.error, actionFailed)}</FmNotice> : null}

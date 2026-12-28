@@ -3,7 +3,6 @@ import { Pressable, ScrollView, SectionList, StyleSheet, TextInput, View } from 
 import Svg, { Circle, Path } from "react-native-svg";
 
 import { useCopy } from "../../lib/copy";
-import { hasCyrillic, smartMatch } from "../../lib/transliterate";
 import { useTheme } from "../../theme";
 import { CAT_COLOR, CAT_LABEL } from "./constants";
 import { FmBadge } from "./FmBadge";
@@ -16,6 +15,8 @@ import { Icon } from "./Icon";
 export type PickerExercise = {
   id: string;
   name: string;
+  /** Name in the other language, so search works in both. */
+  altName?: string | null;
   category: string;
   muscleGroups?: string[];
 };
@@ -102,13 +103,11 @@ export function FmExercisePicker({
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const selected = exercises.find((e) => e.id === value);
-  const isCyr = hasCyrillic(search);
 
   const base = category ? exercises.filter((e) => e.category === category) : exercises;
-  // Names are already in the app language, so also match the text as typed.
   const query = search.trim().toLowerCase();
   const found = query
-    ? base.filter((e) => e.name.toLowerCase().includes(query) || smartMatch(search, e.name))
+    ? base.filter((e) => [e.name, e.altName].some((n) => n?.toLowerCase().includes(query)))
     : base;
 
   const sections: { key: string; bucket?: string; title?: string; data: PickerExercise[] }[] = [];
@@ -162,22 +161,17 @@ export function FmExercisePicker({
             accessibilityLabel={L("Search exercises", "Поиск упражнений")}
             value={search}
             onChangeText={setSearch}
-            placeholder={L("Search… (ru/en)", "Поиск… (ru/en)")}
+            placeholder={L("Search…", "Поиск…")}
             placeholderTextColor={colors.textMuted}
             style={[
               styles.search,
               {
                 color: colors.textPrimary,
                 backgroundColor: colors.bgInput,
-                borderColor: isCyr ? colors.accent : colors.border,
+                borderColor: colors.border,
               },
             ]}
           />
-          {isCyr ? (
-            <FmText weight={600} style={[styles.ru, { color: colors.accent }]}>
-              RU
-            </FmText>
-          ) : null}
         </View>
         <ScrollView
           horizontal
@@ -276,7 +270,6 @@ const styles = StyleSheet.create({
     fontFamily: fmFont("body", 400),
     fontSize: 14,
   },
-  ru: { position: "absolute", right: 12, fontSize: 11 },
   sectionHead: { flexDirection: "row", paddingTop: 10, paddingBottom: 6 },
   chip: {
     flexDirection: "row",

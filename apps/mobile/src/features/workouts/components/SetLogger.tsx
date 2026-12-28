@@ -108,6 +108,7 @@ export function SetLogger({ session, allSessions, initialExerciseId = "", onDone
   const exercises = catalogue.map((ex) => ({
     ...ex,
     name: exerciseName(ex, lang),
+    altName: lang === "ru" ? ex.name : ex.nameRu,
   }));
   const slot = prescribed.find((s) => s.exerciseId === exerciseId);
   const selected = slot ?? catalogue.find((e) => e.id === exerciseId);

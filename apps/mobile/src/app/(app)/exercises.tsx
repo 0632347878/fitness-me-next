@@ -25,7 +25,6 @@ import { getExercises, type Exercise } from "../../features/exercises/exercises.
 import { useExerciseFilterOptions } from "../../features/exercises/exercises.hooks";
 import { exerciseName, useCopy } from "../../lib/copy";
 import { useT } from "../../lib/lang-context";
-import { transliterate } from "../../lib/transliterate";
 import { useTheme } from "../../theme";
 
 const CATEGORIES = ["STRENGTH", "CARDIO", "FLEXIBILITY", "MOBILITY"] as const;
@@ -65,7 +64,7 @@ export default function ExercisesScreen() {
   }, [search]);
 
   const params = {
-    search: query ? (lang === "ru" ? transliterate(query) : query) : undefined,
+    search: query || undefined,
     category: filters.category || undefined,
     equipment: filters.equipment || undefined,
     difficulty: filters.difficulty || undefined,
