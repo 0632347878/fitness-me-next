@@ -6,7 +6,7 @@ import { usePickerExercises } from "@/features/exercises/exercises.hooks";
 import { T, Icon, FmBtn, FmBadge, FmExercisePicker } from "@/components/fm";
 import { useLang, useT } from "@/lib/lang-context";
 import { logSets, finishWorkout, type WorkoutSession, type WorkoutSet, type PrescribedSlot } from "../workouts.api";
-import { groupSetsByExercise, type ExerciseGroup } from "../workouts.utils";
+import { groupSetsByExercise, withLoggedSets, type ExerciseGroup } from "../workouts.utils";
 import { NoteModal } from "./NoteModal";
 import { HistoryPanel } from "./HistoryPanel";
 import styles from "./SetLogger.module.css";
@@ -128,8 +128,13 @@ export function SetLogger({ session, allSessions, initialExerciseId, onDone }: S
   // Which prescribed slot is being logged right now (guided only). Holds the
   // original prescribed exerciseId, so a swap can record substituteFor.
   const [activeSlotId, setActiveSlotId] = useState<string | null>(null);
-  const [rows, setRows] = useState<RowState[]>([
-    { id: 1, setNumber: 1, weight: null, reps: null, done: false },
+  // The backend upserts on exercise + set number: a reused number overwrites a set.
+  function nextSetNumber(forExercise: string, taken: { setNumber: number }[] = []) {
+    const logged = session.sets.filter((s) => s.exercise.id === forExercise);
+    return Math.max(0, ...[...logged, ...taken].map((s) => s.setNumber)) + 1;
+  }
+  const [rows, setRows] = useState<RowState[]>(() => [
+    { id: 1, setNumber: nextSetNumber(initialExerciseId ?? ""), weight: null, reps: null, done: false },
   ]);
   const [note, setNote] = useState("");
   const [showNote, setShowNote] = useState(false);
@@ -151,7 +156,7 @@ export function SetLogger({ session, allSessions, initialExerciseId, onDone }: S
       const ex = exercises.find((e) => e.id === exerciseId);
       if (ex) {
         setExerciseName(ex.name);
-        setRows([{ id: nextId.current++, setNumber: 1, weight: null, reps: null, done: false }]);
+        setRows([{ id: nextId.current++, setNumber: nextSetNumber(exerciseId), weight: null, reps: null, done: false }]);
       }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -162,8 +167,7 @@ export function SetLogger({ session, allSessions, initialExerciseId, onDone }: S
     setActiveSlotId(null);
     const ex = exercises.find((e) => e.id === id);
     setExerciseName(ex?.name ?? "");
-    const existingCount = session.sets.filter((s) => s.exercise.id === id).length;
-    setRows([{ id: nextId.current++, setNumber: existingCount + 1, weight: null, reps: null, done: false }]);
+    setRows([{ id: nextId.current++, setNumber: nextSetNumber(id), weight: null, reps: null, done: false }]);
     setNote("");
   }
 
@@ -173,10 +177,10 @@ export function SetLogger({ session, allSessions, initialExerciseId, onDone }: S
     setExerciseId(slot.exerciseId);
     setActiveSlotId(slot.exerciseId);
     setExerciseName(lang === "ru" ? (slot.nameRu ?? slot.name) : slot.name);
-    const existingCount = session.sets.filter((s) => s.exercise.id === slot.exerciseId).length;
+    const first = nextSetNumber(slot.exerciseId);
     const seeded: RowState[] = Array.from({ length: Math.max(1, slot.sets) }, (_, i) => ({
       id: nextId.current++,
-      setNumber: existingCount + i + 1,
+      setNumber: first + i,
       weight: slot.targetWeight ?? null,
       reps: slot.repsMin,
       done: false,
@@ -209,12 +213,30 @@ export function SetLogger({ session, allSessions, initialExerciseId, onDone }: S
         }))
     ),
     onSuccess: (data) => {
-      const maxSet = data.length > 0 ? Math.max(...data.map((s) => s.setNumber)) : rows.length;
-      setRows([{ id: nextId.current++, setNumber: maxSet + 1, weight: null, reps: null, done: false }]);
-      // The guided page reads this one session; ["workouts"] does not match it.
-      qc.invalidateQueries({ queryKey: ["workout", session.id] });
+      // The response has no category; take it from what is already on screen.
+      const saved = data.map((set) => ({
+        ...set,
+        exercise: {
+          ...set.exercise,
+          category: (prescribed.find((p) => p.exerciseId === set.exercise.id)?.category
+            ?? exercises.find((e) => e.id === set.exercise.id)?.category
+            ?? session.sets.find((s) => s.exercise.id === set.exercise.id)?.exercise.category
+            ?? "STRENGTH") as WorkoutSet["exercise"]["category"],
+        },
+      }));
+      qc.setQueryData<WorkoutSession>(["workout", session.id], (old) => old && withLoggedSets(old, saved));
+      qc.setQueryData<WorkoutSession[]>(["workouts"], (list) =>
+        list?.map((s) => (s.id === session.id ? withLoggedSets(s, saved) : s)));
+      // Not if another exercise was picked while this one was saving.
+      if (saved[0]?.exercise.id === exerciseId) {
+        const next = nextSetNumber(saved[0].exercise.id, saved);
+        setRows([{ id: nextId.current++, setNumber: next, weight: null, reps: null, done: false }]);
+      }
       qc.invalidateQueries({ queryKey: ["workouts"] });
       qc.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      // The guided page reads this one session; ["workouts"] does not match it.
+      // Returned: the button stays busy until the server's copy is back.
+      return qc.invalidateQueries({ queryKey: ["workout", session.id] });
     },
   });
 
@@ -231,10 +253,9 @@ export function SetLogger({ session, allSessions, initialExerciseId, onDone }: S
 
   function addRow() {
     const last = rows[rows.length - 1];
-    const existingCount = session.sets.filter((s) => s.exercise.id === exerciseId).length;
     setRows((r) => [...r, {
       id: nextId.current++,
-      setNumber: existingCount + r.length + 1,
+      setNumber: nextSetNumber(exerciseId, r),
       weight: last?.weight ?? null,
       reps: last?.reps ?? null,
       done: false,

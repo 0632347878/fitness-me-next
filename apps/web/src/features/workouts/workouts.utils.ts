@@ -1,4 +1,4 @@
-import type { WorkoutSet, WorkoutHistory } from "./workouts.api";
+import type { WorkoutSet, WorkoutHistory, WorkoutSession } from "./workouts.api";
 
 export type ExerciseGroup = {
   exerciseId: string;
@@ -58,4 +58,15 @@ export function groupByWorkoutWindow(sessions: WorkoutHistory[]): DayGroup[] {
   groups.push({ key: current[0].startedAt, sessions: current });
 
   return groups.reverse();
+}
+
+/** The session with just-saved sets in place, so numbering never waits for a refetch. */
+export function withLoggedSets<T extends WorkoutSession>(session: T, saved: WorkoutSet[]): T {
+  const key = (s: WorkoutSet) => `${s.exercise.id}:${s.setNumber}`;
+  const replaced = new Set(saved.map(key));
+  return {
+    ...session,
+    sets: [...session.sets.filter((s) => !replaced.has(key(s))), ...saved]
+      .sort((a, b) => a.setNumber - b.setNumber),
+  };
 }
