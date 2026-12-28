@@ -1,5 +1,12 @@
 # Repwise frontend work log
 
+## 2026-12-28 — en-content: web picker texts (B1) and guided progress (B3)
+
+- B1, exercise picker language: the empty text was already fixed in `7317760`. Still wrong with RU: category pills, category badges and muscle chips in the picker, the whole swap drawer (`AlternativeDrawer`) and the header / not-found text of `/workouts/[id]` were English. Now they follow the language.
+- B3, guided progress: the page reads `["workout", id]`, but logging and finishing invalidated only `["workouts"]`. Progress stayed `0/2`, and logging the same exercise again reused set numbers and overwrote logged sets. Both now invalidate the session; history reset clears it.
+- Checks: `tsc --noEmit` (web has no lint or test script). Headless Chromium, local API (existing backend build) and DB: bug reproduced before the fix, gone after (`CHECK`, sets 1–4 kept); history reset on an open session shows "not found"; picker, search and drawer in EN (no Cyrillic in the open picker) and RU. Local test users `web-b1-*` / `web-b3-*@example.com` were created.
+- Still English in RU (not in this task): today's plan card, category labels on Exercises and history, muscle and mechanic values in the drawer; mobile picker categories and muscle chips.
+
 ## 2026-12-27 — Android APK 1.0.1 and the Russian text bug
 
 - Mobile pages pushed: `fa500ef`. Distribution by direct link, no stores (user's decision).

@@ -218,6 +218,8 @@ export function SetLogger({ session, allSessions, initialExerciseId, onDone }: S
     onSuccess: (data) => {
       const maxSet = data.length > 0 ? Math.max(...data.map((s) => s.setNumber)) : rows.length;
       setRows([{ id: nextId.current++, setNumber: maxSet + 1, weight: null, reps: null, done: false }]);
+      // The guided page reads this one session; ["workouts"] does not match it.
+      qc.invalidateQueries({ queryKey: ["workout", session.id] });
       qc.invalidateQueries({ queryKey: ["workouts"] });
       qc.invalidateQueries({ queryKey: ["dashboard-stats"] });
     },
@@ -226,6 +228,7 @@ export function SetLogger({ session, allSessions, initialExerciseId, onDone }: S
   const { mutate: finish, isPending: finishing } = useMutation({
     mutationFn: () => finishWorkout(session.id, note || undefined),
     onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["workout", session.id] });
       qc.invalidateQueries({ queryKey: ["workouts"] });
       qc.invalidateQueries({ queryKey: ["dashboard-stats"] });
       qc.invalidateQueries({ queryKey: ["workouts", "active"] });

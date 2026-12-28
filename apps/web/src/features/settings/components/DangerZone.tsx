@@ -35,6 +35,8 @@ export function DangerZone({ onReset }: DangerZoneProps) {
     try {
       await deleteAllWorkouts();
       await Promise.all([
+        // reset, not invalidate: a deleted session must not stay on screen.
+        qc.resetQueries({ queryKey: ["workout"] }),
         qc.invalidateQueries({ queryKey: ["workouts"] }),
         qc.invalidateQueries({ queryKey: ["dashboard-stats"] }),
         qc.invalidateQueries({ queryKey: ["me"] }),
