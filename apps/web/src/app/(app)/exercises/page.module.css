@@ -39,7 +39,10 @@
   transition: border-color 0.15s;
 }
 
-.searchInput:focus,
+.searchInput:focus {
+  border-color: var(--fm-accent);
+}
+
 .searchClear {
   position: absolute;
   right: 10px;
