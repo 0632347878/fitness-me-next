@@ -1,5 +1,11 @@
 # Repwise frontend work log
 
+## 2026-12-28 — en-content: gate passed
+
+- Critic: accepted (local branch `fix/en-content`, nothing pushed). Not checked: production, a real phone, the AI coach.
+- Release: web first, then backend, then a new APK. Do not hand out APK 1.0.1: after the backend release it shows programs in English to Russian users.
+- Found, not part of this task: an exercise swapped in today's plan is lost when the workout starts (kept only in `TodayWorkoutPage` state).
+
 ## 2026-12-28 — en-content: fixes after review of the web slices
 
 - H1: the focused search field on `/exercises` took the clear button's rule and collapsed; its own focus rule is back.
