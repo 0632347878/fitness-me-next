@@ -1,5 +1,13 @@
 # Repwise frontend work log
 
+## 2027-01-01 — Web deploys: one lockfile, pinned pnpm, no tamagui
+
+- Cause: the old `apps/web/pnpm-lock.yaml` (v6) made Vercel use pnpm 8, which ignored the root v9 lockfile and resolved about 1,370 packages on every deploy (27.5 s of about 69 s). Production also ran unlocked versions (axios 1.23.0, lockfile 1.19.0).
+- Change: that lockfile is deleted, `vercel.json` installs with pnpm 10.30.3 and `--frozen-lockfile`, unused `tamagui` and `@tamagui/config` are removed from web. Root lockfile: 1314 to 1168 packages, none added or changed version.
+- Checks in a scratch copy: the Vercel install command, web `next build`, mobile `tsc`, 286 mobile tests.
+- Review: fresh architect; file changes correct. Finding, reproduced: installing over the pnpm 8 `node_modules` keeps the old versions in `apps/web/node_modules`. THE FIRST DEPLOY MUST RUN WITHOUT THE VERCEL BUILD CACHE.
+- Not done: push, uncached deploy, timing of the next cached deploy, smoke test of login, forms, charts and styling on the locked versions.
+
 ## 2027-01-01 — Presale: new first screen
 
 - Hero copy: "A program that fits you. / Every set logged.", new subtitle, and an "AI coach coming" line in accent colour. Audience and founding paragraphs removed with their content keys and CSS. Badge, buttons, note and the `presale-checkout` logic are unchanged. OpenGraph sentence updated to match.
