@@ -6,6 +6,7 @@
 - Change: that lockfile is deleted, `vercel.json` installs with pnpm 10.30.3 and `--frozen-lockfile`, unused `tamagui` and `@tamagui/config` are removed from web. Root lockfile: 1314 to 1168 packages, none added or changed version.
 - Checks in a scratch copy: the Vercel install command, web `next build`, mobile `tsc`, 286 mobile tests.
 - Review: fresh architect; file changes correct. Finding, reproduced: installing over the pnpm 8 `node_modules` keeps the old versions in `apps/web/node_modules`. THE FIRST DEPLOY MUST RUN WITHOUT THE VERCEL BUILD CACHE.
+- Audit: the lockfile would have moved production axios from 1.23.0 back to 1.19.0 (known vulnerabilities), so axios is now `^1.23.0` (follow-redirects 1.16.3). Checks repeated in a clean copy. Still open, already on production: advisories for next 16.2.4 and next-auth beta.31, some critical.
 - Not done: push, uncached deploy, timing of the next cached deploy, smoke test of login, forms, charts and styling on the locked versions.
 
 ## 2027-01-01 — Presale: new first screen
