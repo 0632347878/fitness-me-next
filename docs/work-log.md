@@ -1,5 +1,13 @@
 # Repwise frontend work log
 
+## 2027-01-01 — Presale: new first screen
+
+- Hero copy: "A program that fits you. / Every set logged.", new subtitle, and an "AI coach coming" line in accent colour. Audience and founding paragraphs removed with their content keys and CSS. Badge, buttons, note and the `presale-checkout` logic are unchanged. OpenGraph sentence updated to match.
+- Preview card replaced: program header, active squat with four load tiles and volume, four upcoming exercises. Same 1800 ms timer, starts at 3 of 4, still under reduced motion. Resting tilt softened; chips and progress bar removed. Nothing below the hero changed.
+- Checks: web `tsc --noEmit` and `next build` in a scratch copy. Google Fonts is blocked there, so the build used the same families from `@fontsource` through `next/font/local` (scratch only). Headless Chromium at 360 and 1280 px, dark and light: no horizontal overflow, card height stays 580 px through all timer states, tile fill stays between label and number, card and hero paragraph text meets 4.5:1 (24 px+: 3:1) with the sticky bar and nav hidden at 360 dark. Only console error: 404 for `/_vercel/insights/script.js` (local server).
+- Review: fresh architect, approved, no findings.
+- Not done: eslint (web has no ESLint setup), `graphify update` (no CLI), visual look at screenshots, a real phone, the flag-on copy, production.
+
 ## 2026-12-28 — en-content: gate passed
 
 - Critic: accepted (local branch `fix/en-content`, nothing pushed). Not checked: production, a real phone, the AI coach.

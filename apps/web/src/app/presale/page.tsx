@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: TITLE,
     description:
-      "Log every set, follow a real program. Founding access: $49 once, lifetime, price locked. Full refund before public launch.",
+      "A program that fits you, every set logged. Founding access: $49 once, lifetime, price locked. Full refund before public launch.",
   },
 };
 

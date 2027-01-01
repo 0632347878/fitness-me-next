@@ -64,14 +64,16 @@ function HeroTitle() {
 // ─── Stylised product preview (illustration, not a screenshot) ───────────────
 // The demo logs one set at a time, holds on the finished workout, then restarts.
 function ProductPreview() {
-  const total = PREVIEW.rows.length;
-  const [done, setDone] = useState<number>(PREVIEW.rows.filter((r) => r.done).length);
+  const total = PREVIEW.sets.length;
+  const [done, setDone] = useState<number>(PREVIEW.initialDone);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => setDone((v) => (v >= total ? 0 : v + 1)), 1800);
     return () => clearInterval(id);
   }, [total]);
+
+  const volume = PREVIEW.sets.slice(0, done).reduce((sum, set) => sum + set.kg * set.reps, 0);
 
   return (
     <figure className={s.previewFigure}>
@@ -82,36 +84,55 @@ function ProductPreview() {
           <div className={s.previewCard} role="img" aria-label="Illustration of the Repwise set logger">
             <div className={s.previewHead}>
               <div>
-                <div className={s.previewEx}>{PREVIEW.exercise}</div>
-                <div className={s.previewTarget}>{PREVIEW.target}</div>
+                <div className={s.previewSub}>{PREVIEW.program}</div>
+                <div className={s.previewWorkout}>{PREVIEW.workout}</div>
+                <div className={s.previewSub}>{PREVIEW.position}</div>
               </div>
-              <span className={s.previewTag}>Today</span>
+              <div className={s.previewClock}>
+                <div className={s.previewStatus}>{PREVIEW.status}</div>
+                <div className={s.previewTime}>{PREVIEW.elapsed}</div>
+              </div>
             </div>
-            <ul className={s.previewRows}>
-              {PREVIEW.rows.map((r, i) => (
-                <li key={r.n} className={s.previewRow} data-done={i < done} data-active={i === done}>
-                  <span className={s.previewN}>{r.n}</span>
-                  <span className={s.previewVal}>{r.load}</span>
-                  <span className={s.previewVal}>× {r.reps}</span>
-                  <span className={s.previewCheck}>✓</span>
+            <div className={s.previewActive}>
+              <div className={s.previewActiveHead}>
+                <div>
+                  <div className={s.previewEx}>{PREVIEW.exercise}</div>
+                  <div className={s.previewSub}>{PREVIEW.target}</div>
+                </div>
+                <span className={s.previewCount}>{done}/{total}</span>
+              </div>
+              <ol className={s.setGrid}>
+                {PREVIEW.sets.map((set, i) => (
+                  <li key={i} className={s.setTile} data-done={i < done} data-active={i === done}>
+                    <span className={s.setFill} style={{ height: `${set.fill}%` }} />
+                    <span className={s.setLabel}>
+                      <span>{i === done ? "Now" : `Set ${i + 1}`}</span>
+                      {i < done && <span className={s.setCheck}>✓</span>}
+                    </span>
+                    <span className={s.setValue}>
+                      <span className={s.setKg}>{set.kg}</span>
+                      <span className={s.setReps}>kg × {set.reps}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <div className={s.previewTotals}>
+                <span>{done} {done === 1 ? "set" : "sets"} done</span>
+                <span className={s.previewVolume}>{volume} kg</span>
+              </div>
+            </div>
+            <ul className={s.upcoming}>
+              {PREVIEW.upcoming.map((e) => (
+                <li key={e.name} className={s.upcomingRow}>
+                  <div>
+                    <div className={s.upcomingName}>{e.name}</div>
+                    <div className={s.previewSub}>{e.target}</div>
+                  </div>
+                  <span className={s.previewSub}>{e.count}</span>
                 </li>
               ))}
             </ul>
-            <div className={s.progress}>
-              <div className={s.progressTop}>
-                <span>{PREVIEW.progress}</span>
-                <span key={done} className={s.progressCount}>
-                  {done}/{total}
-                </span>
-              </div>
-              <div className={s.progressTrack}>
-                <div className={s.progressFill} style={{ transform: `scaleX(${done / total})` }} />
-              </div>
-            </div>
           </div>
-          {PREVIEW.chips.map((c) => (
-            <span key={c} className={s.chip} aria-hidden="true">{c}</span>
-          ))}
         </div>
       </div>
       <figcaption className={s.previewCaption}>{PREVIEW.caption}</figcaption>
@@ -374,8 +395,17 @@ export function PresaleLanding() {
             <span className={s.heroBadge}>{CHECKOUT_ENABLED ? HERO.badge : PRELAUNCH.badge}</span>
             <HeroTitle />
             <p className={s.heroSubtitle}>{HERO.subtitle}</p>
-            <p className={s.heroAudience}>{HERO.audience}</p>
-            <p className={s.heroFounding}>{HERO.founding}</p>
+            <p className={s.heroCoach}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {ICONS.coach.map((d) => (
+                  <path key={d} d={d} />
+                ))}
+              </svg>
+              <span>
+                <strong>{HERO.coachLead}</strong>
+                {HERO.coachText}
+              </span>
+            </p>
             <div className={s.heroCtaRow}>
               <button
                 type="button"

@@ -8,12 +8,11 @@ export type Plan = "founding" | "monthly";
 
 export const HERO = {
   badge: "Founding spots open · built solo, in the open",
-  title: ["Log every set.", "Follow a real program."],
+  title: ["A program that fits you.", "Every set logged."],
   subtitle:
-    "Repwise is a workout tracker for lifters who want a proper program, not a blank page. Pick a science-backed split, log sets, reps and load, and see your progress.",
-  audience: "For people who lift 3–5 days a week and are tired of spreadsheets and notes apps.",
-  founding:
-    "Founding member = you back it early. $49 once, lifetime access, and the price stays locked.",
+    "Tell Repwise your level, training days and equipment. Get an 8-week plan, and know exactly what to do in every workout.",
+  coachLead: "AI coach coming:",
+  coachText: " it will help you adjust the plan as you go.",
   primaryCta: "Get founding access — $49",
   secondaryCta: "Or join the waitlist",
   accountNote: "Create your account, then checkout.",
@@ -21,15 +20,26 @@ export const HERO = {
 
 export const PREVIEW = {
   caption: "Stylised preview of the set logger — not a real screenshot.",
-  exercise: "Back squat",
-  target: "4 sets · 6 reps",
-  chips: ["RPE 8", "Rest 90 s"],
-  progress: "Sets logged",
-  rows: [
-    { n: 1, load: "90 kg", reps: "6", done: true },
-    { n: 2, load: "95 kg", reps: "6", done: true },
-    { n: 3, load: "100 kg", reps: "6", done: false },
-    { n: 4, load: "100 kg", reps: "6", done: false },
+  program: "Upper/Lower 4 Days",
+  workout: "Lower A",
+  position: "Week 3 · Day 2 · 5 exercises",
+  status: "Active",
+  elapsed: "14:32",
+  exercise: "Barbell Back Squat",
+  target: "4 × 6–10 · RPE 8 · 150s",
+  initialDone: 3,
+  // `fill` is the height of the tile tint in percent, following the load.
+  sets: [
+    { kg: 90, reps: 8, fill: 57 },
+    { kg: 95, reps: 8, fill: 65 },
+    { kg: 100, reps: 6, fill: 73 },
+    { kg: 100, reps: 6, fill: 73 },
+  ],
+  upcoming: [
+    { name: "Romanian Deadlift", target: "3 × 8–10 · RPE 8", count: "0/3" },
+    { name: "DB Split Squat", target: "3 × 8–12 · RPE 7", count: "0/3" },
+    { name: "Seated Leg Curl", target: "3 × 10–15 · RPE 7", count: "0/3" },
+    { name: "Hip Thrust", target: "3 × 12–15 · RPE 6", count: "0/3" },
   ],
 } as const;
 
