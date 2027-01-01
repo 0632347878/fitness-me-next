@@ -7,7 +7,8 @@
 - Checks in a scratch copy: the Vercel install command, web `next build`, mobile `tsc`, 286 mobile tests.
 - Review: fresh architect; file changes correct. Finding, reproduced: installing over the pnpm 8 `node_modules` keeps the old versions in `apps/web/node_modules`. THE FIRST DEPLOY MUST RUN WITHOUT THE VERCEL BUILD CACHE.
 - Audit: the lockfile would have moved production axios from 1.23.0 back to 1.19.0 (known vulnerabilities), so axios is now `^1.23.0` (follow-redirects 1.16.3). Checks repeated in a clean copy. Still open, already on production: advisories for next 16.2.4 and next-auth beta.31, some critical.
-- Not done: push, uncached deploy, timing of the next cached deploy, smoke test of login, forms, charts and styling on the locked versions.
+- Released: `5eb08d3` on production without the old build cache (`3w30bv9wp`, 65 s until live, pnpm 10.30.3, lockfile used). `VERCEL_FORCE_NO_BUILD_CACHE` removed afterwards. `vercel redeploy` also skips the cache, so the cached timing comes from the next push.
+- Not checked: signed-in screens and charts on production.
 
 ## 2027-01-01 — Presale: new first screen
 
